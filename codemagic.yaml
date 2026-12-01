@@ -13,7 +13,7 @@ workflows:
         - eden_strong                 # holds VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
       vars:
         BUNDLE_ID: com.therootedco.edenstrong
-        APP_STORE_APPLE_ID: 0000000000  # replace with the Apple ID number from App Store Connect (App Information)
+        APP_STORE_APPLE_ID: 6841557082  # Eden Strong's Apple ID in App Store Connect
       node: 22
       xcode: latest
       ios_signing:

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { Plus, Flame, ChevronRight } from 'lucide-react';
-import { COLORS, FONTS, HOME_TILES, SUPPORT_EMAIL, tint, brandArt, dayKind } from '../../brand/tokens';
+import { COLORS, FONTS, HOME_TILES, SUPPORT_EMAIL, tint, brandArt, dayKind, dayArt } from '../../brand/tokens';
 import Sprig from '../../components/Sprig';
 import { loadToday, WEEKDAYS } from '../../lib/workout';
 import { loadDevotion } from '../../lib/devotions';
@@ -192,8 +192,8 @@ export default function DashboardHome() {
       {!loading && program && (
         <Link to={program.day ? '/dashboard/workout' : program.next ? `/dashboard/workout?day=${program.next.id}` : '/dashboard/workout'} style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 14, textDecoration: 'none' }}>
           <div style={{ width: 74, height: 60, borderRadius: 12, overflow: 'hidden', background: program.day ? COLORS.olive : COLORS.sage, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            {art.days[program.day ? dayKind(program.day.title) : 'rest'] ? (
-              <img src={art.days[program.day ? dayKind(program.day.title) : 'rest']} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            {dayArt(art, program.day ? dayKind(program.day.title) : 'rest') ? (
+              <img src={dayArt(art, program.day ? dayKind(program.day.title) : 'rest')} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: art.daysWithText ? '22% center' : 'center' }} />
             ) : (
               <BrandMark kind="small" size={30} color="#fff" />
             )}

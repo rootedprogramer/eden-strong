@@ -119,7 +119,9 @@ export const BRAND_ART = {
       'Strong & Steadfast': ES + 'power-and-purpose.jpg',
       'Faith Foundations': ES + 'back-and-resilience.jpg',
     },
-    days: { legs: ES + 'grace-and-strength.jpg', push: ES + 'power-and-purpose.jpg', pull: ES + 'back-and-resilience.jpg', rest: ES + 'rest-and-renew.jpg' },
+    days: { legs: ES + 'day-lower.jpg', push: ES + 'day-upper.jpg', pull: ES + 'day-upper.jpg', rest: ES + 'day-rest.jpg', recovery: ES + 'day-recovery.jpg' },
+    // Day photos with their title built in: shown whole, never cropped
+    daysWithText: true,
     splits: [ES + 'grace-and-strength.jpg', ES + 'power-and-purpose.jpg', ES + 'back-and-resilience.jpg', ES + 'discipline.jpg'],
     tiles: {
       programs: ES + 'tile-fitness.jpg',
@@ -184,10 +186,16 @@ export function brandArt(editionId) {
 // Which photo fits a training day, by its focus: legs, push, pull, or rest
 export function dayKind(title = '') {
   const t = title.toLowerCase();
-  if (/rest|recover/.test(t)) return 'rest';
+  if (/recover|restore|walk|stretch|mobility/.test(t)) return 'recovery';
+  if (/rest/.test(t)) return 'rest';
   if (/leg|glute|lower|squat|quad|hamstring/.test(t)) return 'legs';
   if (/pull|back|bicep|row/.test(t)) return 'pull';
   return 'push';
+}
+
+// The photo for a kind of day. Brands without a recovery photo use their rest photo.
+export function dayArt(art, kind) {
+  return art?.days?.[kind] || (kind === 'recovery' ? art?.days?.rest : null) || null;
 }
 
 export const EDITION_LIST = [EDITIONS.women, EDITIONS.men, EDITIONS.together];
