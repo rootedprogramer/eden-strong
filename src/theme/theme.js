@@ -7,21 +7,22 @@
 // Shared brand palette: Obsidian #171817, Charcoal #333633, Olive #656D56,
 // Linen #D8CFC0, Ivory #F5F0E8, plus Dusty Mauve #987778 for Eden Strong.
 export const PATHS = {
-  // Eden Strong (women): near-black with blush pink and soft mauve. Dark.
+  // Eden Strong (women): the garden look. Blush and cream grounds, deep garden
+  // green for text, buttons and feature panels, rose gold accents, sage leaves.
   women: {
-    dark: true,
-    ink: '#F7EEF0',     // soft white text; buttons are blush-white with dark text
-    bg: '#120E10',      // near-black with a warm plum cast
-    bgWarm: '#1A1416',  // header and nav
-    surface: '#221A1D', // cards
-    deep: '#2C2125',    // feature panels
-    gold: '#E8A7B8',    // blush pink accent
-    goldTile: '#7B4E5B', // pink as a card background (white text on top)
-    sage: '#9C7882',    // dusty rose
-    olive: '#5A3F48',   // deep mauve
-    rose: '#E8A7B8',    // blush pills
-    mute: '#BCA6AD',
-    line: '#3A2C31',
+    dark: false,
+    ink: '#12301F',     // deep garden green: text and dark buttons
+    bg: '#FBF1EC',      // blush cream
+    bgWarm: '#FFFAF7',  // header and nav
+    surface: '#FFFFFF', // cards
+    deep: '#14382A',    // feature panels (green, with cream text)
+    gold: '#9A5444',    // rose gold accent, dark enough to read on blush
+    goldTile: '#8F4A55', // deep rose as a card background (white text on top)
+    sage: '#8FA585',    // sage leaf
+    olive: '#4F6B57',   // deep sage
+    rose: '#E7B7A8',    // blush pink pills
+    mute: '#4C5D51',
+    line: '#E6D9D2',
   },
 
   // Fidoryn (men): obsidian, charcoal, and stone. Dark.

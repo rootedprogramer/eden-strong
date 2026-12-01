@@ -9,9 +9,12 @@ import { Muted } from './shared';
 import { WEEKDAYS, weekdayForDay } from '../../../lib/workout';
 import CardArt from '../../../components/BrandArt';
 import { useTheme } from '../../../theme/ThemeContext';
+import { GARDEN, GardenLight } from '../../../components/Garden';
 
 export default function ProgramDetail() {
-  const art = brandArt(useTheme().path);
+  const brandPath = useTheme().path;
+  const art = brandArt(brandPath);
+  const garden = brandPath === 'women';
   const { id } = useParams();
   const navigate = useNavigate();
   const [program, setProgram] = useState(null);
@@ -80,8 +83,20 @@ export default function ProgramDetail() {
       <SubHeader title={program.title} />
 
       {/* Hero */}
-      <div style={{ position: 'relative', height: 240, background: COLORS.olive, overflow: 'hidden' }}>
-        {heroImage ? (
+      <div style={{ position: 'relative', height: garden && !heroImage ? 280 : 240, background: garden && !heroImage ? GARDEN.gradient : COLORS.olive, overflow: 'hidden' }}>
+        {garden && !heroImage ? (
+          <>
+            <GardenLight id="program-hero" />
+            <svg aria-hidden="true" viewBox="0 0 390 280" preserveAspectRatio="xMidYMid meet" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
+              <path d="M110 250 V120 A85 85 0 0 1 280 120 V250" fill="none" stroke={GARDEN.roseLine} strokeWidth="1.2" />
+              <path d="M118 250 V122 A77 77 0 0 1 272 122 V250" fill="none" stroke={GARDEN.roseLine} strokeWidth="0.6" opacity="0.6" />
+              <g stroke="#E0A58C" strokeWidth="0.9" opacity="0.8"><path d="M195 108 L150 66" /><path d="M195 108 L240 66" /><path d="M195 108 L132 104" /><path d="M195 108 L258 104" /><path d="M195 108 L172 48" /><path d="M195 108 L218 48" /><path d="M195 108 L195 40" /></g>
+              <path d="M195 70 V190 M172 104 H218" stroke="#E7AE95" strokeWidth="5" strokeLinecap="round" />
+            </svg>
+            <img src={GARDEN.flowers} alt="" aria-hidden="true" style={{ position: 'absolute', left: '50%', top: 130, width: 250, height: 'auto', transform: 'translateX(-50%)', pointerEvents: 'none' }} />
+            <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 110, background: 'linear-gradient(to bottom, rgba(7,30,22,0), rgba(7,30,22,0.85))' }} />
+          </>
+        ) : heroImage ? (
           <img src={heroImage} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
         ) : (
           <CardArt kind="program" size={300} opacity={0.2} />

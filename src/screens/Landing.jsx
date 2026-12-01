@@ -5,6 +5,7 @@ import { SITE_BRAND, siteUrlFor } from '../brand/site';
 import { Dumbbell, Apple, BookOpen, Users } from 'lucide-react';
 import { useTheme } from '../theme/ThemeContext';
 import Monogram from '../components/Monogram';
+import { GARDEN, GardenLight, roseGoldButton } from '../components/Garden';
 
 // The shared front door for all three brands. Uses fixed brand-family colors
 // (ivory, obsidian) rather than any one brand's theme.
@@ -111,6 +112,11 @@ function FamilyLanding() {
 
 // Welcome page for a single brand's website
 function BrandLanding({ edition }) {
+  if (edition.id === 'women') return <GardenWelcome edition={edition} />;
+  return <ClassicLanding edition={edition} />;
+}
+
+function ClassicLanding({ edition }) {
   const navigate = useNavigate();
   const art = brandArt(edition.id);
   // Brand artwork that already shows the name (Eden Strong), or a
@@ -140,7 +146,7 @@ function BrandLanding({ edition }) {
         ) : art.logo ? (
           <div style={{ padding: 'max(5vh, 28px) 12px 0' }}>
             {/* Light card so the logo’s soft glow and fine script read on dark backgrounds too */}
-            <div style={{ background: '#FCF4F3', borderRadius: 24, padding: '6px 4px' }}>
+            <div style={{ background: '#0B2419', borderRadius: 24, padding: 0, overflow: 'hidden' }}>
               <img src={art.logo} alt={`${edition.name}. ${edition.pillars}`} style={{ width: '100%', height: 'auto', display: 'block' }} />
             </div>
           </div>
@@ -190,6 +196,38 @@ function BrandLanding({ edition }) {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+// Eden Strong's welcome: the emblem in the garden, with sunlight through the leaves
+function GardenWelcome({ edition }) {
+  const navigate = useNavigate();
+  useEffect(() => { document.title = edition.name; }, []);
+  return (
+    <div style={{ position: 'relative', minHeight: '100vh', background: GARDEN.gradient, color: GARDEN.cream, overflow: 'hidden' }}>
+      <svg aria-hidden="true" viewBox="0 0 390 844" preserveAspectRatio="xMidYMin slice" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
+        <path d="M22 900 V190 A173 173 0 0 1 368 190 V900" fill="none" stroke={GARDEN.roseLine} strokeWidth="1.2" opacity="0.7" />
+        <path d="M30 900 V194 A165 165 0 0 1 360 194 V900" fill="none" stroke={GARDEN.roseLine} strokeWidth="0.6" opacity="0.4" />
+      </svg>
+      <div style={{ position: 'relative', maxWidth: 440, margin: '0 auto', minHeight: '100vh', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: 'calc(env(safe-area-inset-top, 0px) + 56px) 30px calc(env(safe-area-inset-bottom, 0px) + 36px)' }}>
+        <img src={GARDEN.emblem} alt={`${edition.name}. Faith, fitness, nourishment, renewal.`} style={{ width: 'calc(100% + 60px)', maxWidth: 460, height: 'auto', margin: '0 -30px', mixBlendMode: 'lighten', WebkitMaskImage: 'radial-gradient(ellipse 68% 70% at 50% 50%, #000 55%, transparent 100%)', maskImage: 'radial-gradient(ellipse 68% 70% at 50% 50%, #000 55%, transparent 100%)' }} />
+        <div style={{ flex: 1, minHeight: 24 }} />
+        <h1 style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{edition.name}</h1>
+        <p style={{ position: 'relative', zIndex: 2, margin: 0, fontFamily: FONTS.display, fontSize: 27, fontWeight: 500, lineHeight: 1.22, textAlign: 'center' }}>A whole-life plan for women who want to grow strong in body, mind, and spirit.</p>
+        <div aria-hidden="true" style={{ position: 'relative', zIndex: 2, display: 'flex', alignItems: 'center', gap: 10, marginTop: 14 }}>
+          <span style={{ width: 70, height: 1, background: GARDEN.roseLine }} />
+          <svg width="16" height="16" viewBox="0 0 24 24" fill={GARDEN.roseLine}><path d="M12 21c-1-5 0-10 0-10s-5 1-8-3c4-1 7 1 8 3 1-2 4-4 8-3-3 4-8 3-8 3s1 5 0 10z" /></svg>
+          <span style={{ width: 70, height: 1, background: GARDEN.roseLine }} />
+        </div>
+        <p style={{ position: 'relative', zIndex: 2, margin: '14px 0 0', fontFamily: FONTS.body, fontSize: 14, lineHeight: 1.6, textAlign: 'center', color: GARDEN.creamText }}>Workouts for every season, nourishing meal plans, daily devotionals, and gentle care for your heart.</p>
+        <button onClick={() => navigate('/signup')} style={{ ...roseGoldButton, position: 'relative', zIndex: 2, width: '100%', marginTop: 26 }}>
+          Begin your journey
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={GARDEN.ink} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
+        </button>
+        <Link to="/signin" style={{ position: 'relative', zIndex: 2, marginTop: 10, padding: 12, fontFamily: FONTS.body, fontSize: 14, fontWeight: 500, color: '#F3D9CF' }}>I already have an account</Link>
+      </div>
+      <div style={{ position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none' }}><GardenLight id="welcome" /></div>
     </div>
   );
 }

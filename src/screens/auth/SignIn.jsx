@@ -90,6 +90,6 @@ const buttonStyle = {
 function LogoOrMark() {
   const { path } = useBrandTheme();
   const logo = brandArt(path).logo;
-  if (logo) return <div style={{ width: '100%', maxWidth: 340, margin: '0 auto', background: '#FCF4F3', borderRadius: 24, padding: '6px 4px', boxSizing: 'border-box' }}><img src={logo} alt="" style={{ width: '100%', height: 'auto', display: 'block' }} /></div>;
+  if (logo) return <div style={{ width: '100%', maxWidth: 340, margin: '0 auto', background: '#0B2419', borderRadius: 24, padding: 0, overflow: 'hidden', boxSizing: 'border-box' }}><img src={logo} alt="" style={{ width: '100%', height: 'auto', display: 'block' }} /></div>;
   return <BrandMark kind="small" size={36} color={COLORS.gold} />;
 }

@@ -20,6 +20,7 @@ import CookRecipe from './screens/dashboard/CookRecipe';
 import MealPlan from './screens/dashboard/MealPlan';
 import MealPlans from './screens/dashboard/MealPlans';
 import { PrayForOthers, PrayerListPage } from './screens/dashboard/Prayer';
+import { PrayerPlanPage, PrayerStepPage } from './screens/dashboard/PrayerPlans';
 import Glow from './screens/dashboard/glow/Glow';
 import GlowList from './screens/dashboard/glow/GlowList';
 import GlowItem from './screens/dashboard/glow/GlowItem';
@@ -70,6 +71,8 @@ export default function App() {
           <Route path="devotion" element={<Devotion />} />
           <Route path="devotion/pray-for-others" element={<PrayForOthers />} />
           <Route path="devotion/prayer-list" element={<PrayerListPage />} />
+          <Route path="devotion/plan/:id" element={<PrayerPlanPage />} />
+          <Route path="devotion/plan/:id/:n" element={<PrayerStepPage />} />
           <Route path="program" element={<ProgramsIntro />} />
           <Route path="programs/view/:id" element={<ProgramDetail />} />
           <Route path="programs/level/:level" element={<ProgramTracks />} />

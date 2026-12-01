@@ -4,6 +4,8 @@ import { ArrowRight, Check, HandHeart, Plus, Trash2, Users } from 'lucide-react'
 import { COLORS, FONTS, tint } from '../../brand/tokens';
 import SubHeader from '../../components/SubHeader';
 import Sheet from '../../components/Sheet';
+import { GARDEN, GardenLight } from '../../components/Garden';
+import { PrayerPlansCarousel } from './PrayerPlans';
 import {
   addToMyList, anonLabel, deleteRequest, loadFeed, loadMyList, markRequestAnswered,
   removeFromMyList, setAnswered, submitRequest, timeAgo, togglePrayed,
@@ -35,11 +37,11 @@ export function PrayerTab() {
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
         <Link to="/dashboard/devotion/pray-for-others" style={bigCard}>
           <span style={bigCardText}>Pray for Others</span>
-          <Users size={26} color={COLORS.rose} aria-hidden="true" />
+          <Users size={26} color={GARDEN.roseText} aria-hidden="true" />
         </Link>
         <button onClick={() => { setSent(false); setSubmitting(true); }} style={{ ...bigCard, border: 'none', cursor: 'pointer', textAlign: 'left' }}>
           <span style={bigCardText}>Submit a Prayer</span>
-          <HandHeart size={26} color={COLORS.rose} aria-hidden="true" />
+          <HandHeart size={26} color={GARDEN.roseText} aria-hidden="true" />
         </button>
       </div>
 
@@ -72,6 +74,8 @@ export function PrayerTab() {
           </button>
         )}
       </section>
+
+      <PrayerPlansCarousel />
 
       {submitting && (
         <SubmitSheet edition={edition} sent={sent} onSent={() => { setSent(true); reload(); }} onClose={() => setSubmitting(false)} />
@@ -241,8 +245,8 @@ export function PrayForOthers() {
   );
 }
 
-const bigCard = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: 96, padding: '18px 18px', borderRadius: 22, background: COLORS.deep, textDecoration: 'none' };
-const bigCardText = { fontFamily: FONTS.display, fontSize: 21, color: '#fff', lineHeight: 1.15 };
+const bigCard = { position: 'relative', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: 96, padding: '18px 18px', borderRadius: 22, background: GARDEN.gradient, textDecoration: 'none' };
+const bigCardText = { position: 'relative', fontFamily: FONTS.display, fontSize: 21, fontWeight: 600, color: GARDEN.cream, lineHeight: 1.15 };
 const listItem = { display: 'flex', alignItems: 'center', gap: 12, padding: '14px 14px', borderRadius: 14, border: `1px solid ${COLORS.line}`, background: COLORS.bg, fontFamily: FONTS.body, fontSize: 16, color: COLORS.ink };
 const input = { flex: 1, minWidth: 0, padding: '12px 14px', borderRadius: 12, border: `1px solid ${COLORS.line}`, background: COLORS.surface, fontFamily: FONTS.body, fontSize: 15, color: COLORS.ink };
 const primary = { width: '100%', padding: '14px 0', borderRadius: 999, border: 'none', background: COLORS.deep, color: '#fff', fontFamily: FONTS.body, fontSize: 15, fontWeight: 600, cursor: 'pointer' };

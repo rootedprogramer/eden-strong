@@ -3,7 +3,7 @@ import { Link, useOutletContext } from 'react-router-dom';
 import { ChevronDown, Dumbbell, Check, BookOpen, HandHeart } from 'lucide-react';
 import { PrayerTab } from './Prayer';
 import { COLORS, FONTS, tint } from '../../brand/tokens';
-import { MORNING_PRAYER, CONFESSIONS, DECLARATIONS } from '../../brand/morningRoutine';
+import { CONFESSIONS, DECLARATIONS } from '../../brand/morningRoutine';
 import { BrandMark } from '../../components/BrandArt';
 import { loadDevotion } from '../../lib/devotions';
 import { supabase } from '../../lib/supabaseClient';
@@ -139,21 +139,15 @@ export default function Devotion() {
   );
 }
 
-// The full morning routine: prayer, confessions, and declarations
+// The morning routine: confessions and declarations (prayer plans live on the Prayer side)
 function MorningRoutine() {
   return (
     <div style={{ marginTop: 36 }}>
       <div style={{ fontFamily: FONTS.script, fontSize: 32, color: COLORS.gold, lineHeight: 1 }}>My morning routine</div>
       <div style={{ fontFamily: FONTS.body, fontSize: 13, color: COLORS.mute, marginTop: 6, lineHeight: 1.5 }}>
-        Pray it, speak it, believe it. Start every day here.
+        Speak it, believe it. Start every day here.
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 14 }}>
-        <Section title={MORNING_PRAYER.title} sub={MORNING_PRAYER.source}>
-          {MORNING_PRAYER.paragraphs.map((p, i) => (
-            <p key={i} style={{ margin: i ? '14px 0 0' : 0, fontFamily: FONTS.display, fontSize: 18, color: COLORS.ink, lineHeight: 1.6 }}>{p}</p>
-          ))}
-        </Section>
-
         <Section title={CONFESSIONS.title} sub={`${CONFESSIONS.items.length} promises from the Word`}>
           <p style={{ margin: 0, fontFamily: FONTS.body, fontSize: 13, color: COLORS.mute, lineHeight: 1.5 }}>{CONFESSIONS.intro}</p>
           {CONFESSIONS.items.map(([ref, text]) => (

@@ -8,12 +8,14 @@ import { loadDevotion } from '../../lib/devotions';
 import HomeTile from '../../components/HomeTile';
 import { supabase } from '../../lib/supabaseClient';
 import CardArt, { BrandMark } from '../../components/BrandArt';
+import { GARDEN, GardenLight } from '../../components/Garden';
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
 
 export default function DashboardHome() {
   const { edition } = useOutletContext() || {};
   const art = brandArt(edition?.id);
+  const garden = edition?.id === 'women';
   const [userId, setUserId] = useState(null);
   const [program, setProgram] = useState(null); // { title, week, day, dayTitle }
   const [nutrition, setNutrition] = useState({ goal: null, totals: { calories: 0, carbs: 0, fat: 0, protein: 0 } });
@@ -115,11 +117,16 @@ export default function DashboardHome() {
           padding: '22px 22px 20px',
           borderRadius: 22,
           overflow: 'hidden',
-          background: COLORS.deep,
+          background: garden ? GARDEN.gradient : COLORS.deep,
           textDecoration: 'none',
         }}
       >
-        {art.devotionArt ? (
+        {garden ? (
+          <>
+            <GardenLight id="home-devotion" />
+            <img src={GARDEN.flowers} alt="" aria-hidden="true" style={{ position: 'absolute', right: -110, bottom: -40, width: 280, height: 'auto', transform: 'rotate(-18deg)', pointerEvents: 'none' }} />
+          </>
+        ) : art.devotionArt ? (
           <img
             src={art.devotionArt}
             alt=""
@@ -131,15 +138,15 @@ export default function DashboardHome() {
         ) : (
           <CardArt kind="feature" size={250} opacity={0.14} />
         )}
-        <span style={{ position: 'relative', display: 'inline-block', padding: '5px 12px', borderRadius: 999, background: COLORS.rose, color: '#171817', fontFamily: FONTS.body, fontSize: 12, fontWeight: 600 }}>
+        <span style={{ position: 'relative', display: 'inline-block', padding: '5px 12px', borderRadius: 999, background: garden ? 'rgba(251,245,242,0.14)' : COLORS.rose, color: garden ? GARDEN.roseText : '#171817', fontFamily: FONTS.body, fontSize: 12, fontWeight: 600 }}>
           Start here
         </span>
-        <div style={{ position: 'relative', fontFamily: FONTS.display, fontSize: 32, fontWeight: 500, color: '#fff', lineHeight: 1.05, marginTop: 14, maxWidth: art.devotionArt ? '68%' : 'none' }}>
+        <div style={{ position: 'relative', fontFamily: FONTS.display, fontSize: 32, fontWeight: 500, color: '#fff', lineHeight: 1.05, marginTop: 14, maxWidth: garden ? '72%' : art.devotionArt ? '68%' : 'none' }}>
           Today’s devotion and Bible reading
         </div>
         {devotion ? (
           <>
-            <div style={{ position: 'relative', fontFamily: FONTS.body, fontSize: 13, fontWeight: 600, color: COLORS.rose, marginTop: 12 }}>
+            <div style={{ position: 'relative', fontFamily: FONTS.body, fontSize: 13, fontWeight: 600, color: garden ? GARDEN.roseText : COLORS.rose, marginTop: 12 }}>
               {devotion.title ? `${devotion.title} · ` : ''}{devotion.scripture_ref}
             </div>
             <div
@@ -165,7 +172,7 @@ export default function DashboardHome() {
             A few quiet minutes with God before anything else.
           </div>
         )}
-        <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 18, padding: '11px 18px', borderRadius: 999, background: COLORS.surface, color: COLORS.ink, fontFamily: FONTS.body, fontSize: 14, fontWeight: 600 }}>
+        <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 18, padding: '11px 18px', borderRadius: 999, background: garden ? GARDEN.roseGold : COLORS.surface, color: garden ? GARDEN.ink : COLORS.ink, fontFamily: FONTS.body, fontSize: 14, fontWeight: 600 }}>
           Read today’s devotion <ChevronRight size={16} />
         </div>
       </Link>

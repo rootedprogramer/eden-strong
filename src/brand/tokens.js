@@ -126,16 +126,15 @@ export const BRAND_ART = {
       nutrition: ES + 'tile-nutrition.jpg',
       mind: ES + 'tile-renew.jpg',
       glow: ES + 'tile-glow.jpg',
-      devotions: ES + 'tile-devotions.jpg',
       community: ES + 'unbreakable.jpg',
       coaches: ES + 'foundation.jpg',
     },
     // Tile art that already has its title in the picture: shown whole, with no text on top
-    tilesWithText: ['programs', 'nutrition', 'mind', 'glow', 'devotions'],
+    tilesWithText: ['programs', 'nutrition', 'mind', 'glow'],
     // Home page order for Eden Strong (tiles not listed follow in their usual order)
-    tileOrder: ['mind', 'glow', 'devotions', 'nutrition', 'programs'],
+    tileOrder: ['mind', 'glow', 'nutrition', 'programs'],
     // Full logo (transparent background). Used on the welcome page, sign in/up, and onboarding.
-    logo: ES + 'logo.webp',
+    logo: ES + 'emblem.jpg',
   },
   men: {
     poster: '/brand/fidoryn/hero.jpg',
@@ -317,7 +316,6 @@ export const HOME_TILES = [
   { id: 'nutrition', title: 'Nutrition', sub: 'Recipes and meal plans', to: '/dashboard/nutrition/recipes', image: null, tone: 'olive' },
   { id: 'mind', title: 'Renew', sub: 'Mental and emotional health: check-ins, heart work, and journaling', to: '/dashboard/mind', image: null, tone: 'sage' },
   { id: 'glow', title: 'Glow Up', sub: 'Natural skin, hair, body, and self-care', to: '/dashboard/glow', image: null, tone: 'rose', editions: ['women'] },
-  { id: 'devotions', title: 'Devotions', sub: 'Daily scripture, reflection, and prayer', to: '/dashboard/devotion', image: null, tone: 'gold' },
   { id: 'community', title: 'Community', sub: 'Encouragement, prayer, and wins', to: '/dashboard/community', image: null, tone: 'sage' },
   { id: 'coaches', title: 'Meet your coaches', sub: 'Lex and John', to: '/dashboard/coaches', image: null, tone: 'ink' },
 ];

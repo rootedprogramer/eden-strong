@@ -167,7 +167,7 @@ function BrandScreen({ edition, tokens }) {
   if (logo) {
     return (
       <div style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '0 20px', color: COLORS.ink }}>
-        <div style={{ width: '100%', maxWidth: 440, background: '#FCF4F3', borderRadius: 24, padding: '6px 4px', boxSizing: 'border-box' }}>
+        <div style={{ width: '100%', maxWidth: 440, background: '#0B2419', borderRadius: 24, padding: 0, overflow: 'hidden', boxSizing: 'border-box' }}>
           <img src={logo} alt={`${edition.name}. ${edition.pillars}`} style={{ width: '100%', height: 'auto', display: 'block' }} />
         </div>
         <div style={{ fontFamily: FONTS.display, fontSize: 18, fontStyle: 'italic', color: COLORS.ink, marginTop: 18, lineHeight: 1.5, maxWidth: 320 }}>“{edition.verse.text}”</div>
