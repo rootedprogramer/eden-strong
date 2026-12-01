@@ -6,3 +6,8 @@ dist
 # local helpers
 preview/
 fixture.json
+
+# iPhone build output
+ios/App/App/public
+ios/DerivedData
+build/

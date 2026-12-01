@@ -1,0 +1,11 @@
+{
+  "appId": "com.therootedco.edenstrong",
+  "appName": "Eden Strong",
+  "webDir": "dist",
+  "backgroundColor": "#0E2B1E",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0E2B1E",
+    "scheme": "Eden Strong"
+  }
+}

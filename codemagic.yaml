@@ -1,0 +1,50 @@
+# Builds the Eden Strong iPhone app in the cloud and sends it to TestFlight.
+# Runs on Codemagic's Macs, so no Mac is needed. Start a build from the
+# Codemagic dashboard (or it runs on each push to main, see triggering).
+workflows:
+  eden-strong-ios:
+    name: Eden Strong iOS to TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: Eden Strong  # the name you give your App Store Connect API key in Codemagic
+    environment:
+      groups:
+        - eden_strong                 # holds VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
+      vars:
+        BUNDLE_ID: com.therootedco.edenstrong
+        APP_STORE_APPLE_ID: 0000000000  # replace with the Apple ID number from App Store Connect (App Information)
+      node: 22
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.therootedco.edenstrong
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+    scripts:
+      - name: Install packages
+        script: npm ci
+      - name: Build the Eden Strong web app
+        script: VITE_BRAND=eden-strong npm run build
+      - name: Copy it into the iPhone project
+        script: npx cap sync ios
+      - name: Set up code signing
+        script: xcode-project use-profiles
+      - name: Set the build number
+        script: |
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          NEXT=$(( ${LATEST:-0} + 1 ))
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $NEXT;/g" ios/App/App.xcodeproj/project.pbxproj
+          echo "Build number $NEXT"
+      - name: Build the app
+        script: xcode-project build-ipa --project "ios/App/App.xcodeproj" --scheme "App"
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

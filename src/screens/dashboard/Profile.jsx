@@ -65,6 +65,61 @@ export default function Profile() {
       >
         Sign out
       </button>
+
+      <div style={{ marginTop: 28, display: 'flex', gap: 16, flexWrap: 'wrap', fontFamily: FONTS.body, fontSize: 13 }}>
+        <Link to="/privacy" style={{ color: COLORS.mute }}>Privacy policy</Link>
+      </div>
+      <DeleteAccount />
+    </div>
+  );
+}
+
+// Apple requires a way to delete your account inside the app
+function DeleteAccount() {
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const remove = async () => {
+    setBusy(true);
+    setError('');
+    // Remove progress photos from storage first (the database rows go with the account)
+    const { data: u } = await supabase.auth.getUser();
+    const { data: photos } = await supabase.from('progress_photos').select('path').eq('user_id', u?.user?.id);
+    if (photos?.length) await supabase.storage.from('progress-photos').remove(photos.map((ph) => ph.path));
+    const { error: err } = await supabase.rpc('delete_my_account');
+    if (err) {
+      setBusy(false);
+      return setError('That didn’t work. Please try again, or email us and we’ll delete it for you.');
+    }
+    await supabase.auth.signOut();
+    navigate('/', { replace: true });
+  };
+  if (!open) {
+    return (
+      <button onClick={() => setOpen(true)} style={{ display: 'block', marginTop: 14, padding: 0, background: 'none', border: 'none', fontFamily: FONTS.body, fontSize: 13, color: COLORS.mute, textDecoration: 'underline', cursor: 'pointer' }}>
+        Delete my account
+      </button>
+    );
+  }
+  return (
+    <div role="alertdialog" aria-labelledby="delete-title" style={{ marginTop: 16, padding: 18, borderRadius: 18, background: COLORS.surface, border: `1px solid ${COLORS.line}` }}>
+      <div id="delete-title" style={{ fontFamily: FONTS.display, fontSize: 22, fontWeight: 600, color: COLORS.ink }}>Delete your account?</div>
+      <p style={{ margin: '8px 0 0', fontFamily: FONTS.body, fontSize: 14, color: COLORS.ink, lineHeight: 1.55 }}>
+        This permanently deletes your account and everything in it: your journal, check-ins, prayer list, workouts, meals, and progress. It can’t be undone.
+      </p>
+      <label style={{ display: 'block', marginTop: 12, fontFamily: FONTS.body, fontSize: 13, color: COLORS.mute }}>
+        Type DELETE to confirm
+        <input value={typed} onChange={(e) => setTyped(e.target.value)} autoCapitalize="characters" style={{ display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 6, padding: '12px 14px', borderRadius: 12, border: `1px solid ${COLORS.line}`, background: COLORS.bg, fontFamily: FONTS.body, fontSize: 15, color: COLORS.ink }} />
+      </label>
+      {error && <p role="alert" style={{ margin: '10px 0 0', fontFamily: FONTS.body, fontSize: 13, color: '#9A3B3B' }}>{error}</p>}
+      <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
+        <button onClick={() => { setOpen(false); setTyped(''); }} style={{ flex: 1, padding: '12px 0', borderRadius: 999, border: `1px solid ${COLORS.line}`, background: 'transparent', fontFamily: FONTS.body, fontSize: 14, fontWeight: 600, color: COLORS.ink, cursor: 'pointer' }}>Keep my account</button>
+        <button onClick={remove} disabled={busy || typed.trim().toUpperCase() !== 'DELETE'} style={{ flex: 1, padding: '12px 0', borderRadius: 999, border: 'none', background: '#9A3B3B', color: '#fff', fontFamily: FONTS.body, fontSize: 14, fontWeight: 600, cursor: 'pointer', opacity: typed.trim().toUpperCase() === 'DELETE' ? 1 : 0.5 }}>
+          {busy ? 'Deleting…' : 'Delete forever'}
+        </button>
+      </div>
     </div>
   );
 }
