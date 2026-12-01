@@ -177,6 +177,8 @@ export default function DashboardHome() {
         </div>
       </Link>
 
+      {garden && <YourDay />}
+
       {/* Jump back in */}
       <SectionHead
         title="Jump back in"
@@ -423,5 +425,61 @@ function WeekRow() {
         );
       })}
     </div>
+  );
+}
+
+// Today's four rhythms: devotion, movement, nourishment, and a heart check-in
+function YourDay() {
+  const [state, setState] = useState(null);
+  useEffect(() => {
+    (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      const uid = u?.user?.id;
+      if (!uid) return;
+      const d = new Date();
+      const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const [dev, work, meals, check] = await Promise.all([
+        supabase.from('devotion_progress').select('last_completed_at').eq('user_id', uid).maybeSingle(),
+        supabase.from('workout_completions').select('id').eq('user_id', uid).eq('completed_on', today).limit(1),
+        supabase.from('meal_logs').select('id').eq('user_id', uid).eq('log_date', today),
+        supabase.from('mind_checkins').select('mood').eq('user_id', uid).eq('check_date', today).maybeSingle(),
+      ]);
+      const last = dev.data?.last_completed_at ? new Date(dev.data.last_completed_at) : null;
+      setState({
+        devotion: !!last && last.toDateString() === d.toDateString(),
+        move: (work.data || []).length > 0,
+        meals: (meals.data || []).length,
+        checkin: !!check.data,
+      });
+    })();
+  }, []);
+  if (!state) return null;
+  const items = [
+    ['Devotion', state.devotion ? 'Done today' : 'A few quiet minutes', state.devotion, '/dashboard/devotion'],
+    ['Move', state.move ? 'Workout complete' : 'Today’s workout', state.move, '/dashboard/workout'],
+    ['Nourish', state.meals ? `${state.meals} ${state.meals === 1 ? 'meal' : 'meals'} logged` : 'Log a meal', state.meals >= 3, '/dashboard/nutrition'],
+    ['Check in', state.checkin ? 'Checked in' : 'How is your heart?', state.checkin, '/dashboard/mind'],
+  ];
+  const done = items.filter((i) => i[2]).length;
+  return (
+    <section style={{ marginTop: 22 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
+        <h2 style={{ margin: 0, fontFamily: FONTS.display, fontSize: 24, fontWeight: 600, color: COLORS.ink }}>Your day</h2>
+        <span style={{ fontFamily: FONTS.body, fontSize: 12, color: COLORS.mute }}>{done} of 4 done</span>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10, marginTop: 10 }}>
+        {items.map(([title, sub, isDone, to]) => (
+          <Link key={title} to={to} style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 64, padding: '10px 12px', borderRadius: 18, background: COLORS.surface, border: `1px solid ${COLORS.line}`, textDecoration: 'none' }}>
+            <span aria-hidden="true" style={{ width: 30, height: 30, flexShrink: 0, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: isDone ? GARDEN.gradient : COLORS.surface, border: `1.5px solid ${GARDEN.roseLine}` }}>
+              {isDone && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FBF5F2" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5 9-10" /></svg>}
+            </span>
+            <span style={{ minWidth: 0 }}>
+              <span style={{ display: 'block', fontFamily: FONTS.body, fontSize: 13, fontWeight: 600, color: COLORS.ink }}>{title}{isDone ? ', done' : ''}</span>
+              <span style={{ display: 'block', marginTop: 2, fontFamily: FONTS.body, fontSize: 11, color: COLORS.mute }}>{sub}</span>
+            </span>
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }

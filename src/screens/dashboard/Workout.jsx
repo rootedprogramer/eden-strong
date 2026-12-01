@@ -7,10 +7,13 @@ import ExerciseThumb from '../../components/ExerciseThumb';
 import { supabase } from '../../lib/supabaseClient';
 import { SECTIONS, sectionOf, prescription, loadToday, loadDayById, todayISO, WEEKDAYS, weekdayForDay } from '../../lib/workout';
 import { useTheme } from '../../theme/ThemeContext';
+import { GARDEN, GardenLight, roseGoldButton } from '../../components/Garden';
+import { useTheme as useGardenTheme } from '../../theme/ThemeContext';
 
 // Today's workout: Mobility → Workout → Ab circuit / Deep core → Cardio → Stretch.
 // Tap an exercise to log it set by set. "Mark as complete" moves you to the next day.
 export default function Workout() {
+  const garden = useGardenTheme().path === 'women';
   const art = brandArt(useTheme().path);
   const [params] = useSearchParams();
   const dayParam = params.get('day'); // open a specific day from the program page
@@ -106,11 +109,11 @@ export default function Workout() {
     setCompleted(true);
   };
 
-  return (
+  const page = (
     <>
       <SubHeader title={title} />
-      {art.days[dayKind(day.title)] && <DayHero src={art.days[dayKind(day.title)]} />}
-      <div style={{ padding: '0 16px 32px' }}>
+      {!garden && art.days[dayKind(day.title)] && <DayHero src={art.days[dayKind(day.title)]} />}
+      <div style={{ position: 'relative', padding: '0 16px 32px' }}>
         <div style={{ textAlign: 'center', fontFamily: FONTS.body, fontSize: 13, color: COLORS.mute }}>
           {weekdayName}, {program.title}{data.week && !data.chosen ? `, week ${data.week}` : ''}
         </div>
@@ -151,14 +154,33 @@ export default function Workout() {
             <Note style={{ textAlign: 'center', padding: '10px 0 0' }}>Well done. See you at your next workout.</Note>
           </>
         ) : (
-          <button onClick={markComplete} disabled={completing} style={{ ...bigButton, border: 'none', cursor: 'pointer' }}>
+          <button onClick={markComplete} disabled={completing} style={garden ? { ...roseGoldButton, width: '100%', marginTop: 26 } : { ...bigButton, border: 'none', cursor: 'pointer' }}>
             {completing ? 'Saving…' : 'Mark as complete'} <CircleCheck size={20} />
           </button>
         )}
       </div>
     </>
   );
+
+  if (!garden) return page;
+  // Eden Strong: the whole day sits in the garden, with cream cards
+  return (
+    <div style={{ ...GARDEN_SCOPE, position: 'relative', minHeight: '100%', background: GARDEN.gradient, overflow: 'hidden' }}>
+      <GardenLight id="workout-day" />
+      <img src={GARDEN.flowers} alt="" aria-hidden="true" style={{ position: 'absolute', top: 40, right: -170, width: 330, height: 'auto', transform: 'rotate(-28deg)', pointerEvents: 'none' }} />
+      <div style={{ position: 'relative' }}>{page}</div>
+    </div>
+  );
 }
+
+// Colors inside the green garden page (cream text); cards switch back to dark text
+const GARDEN_SCOPE = {
+  '--es-ink': '#FBF5F2', '--es-mute': '#DCCFC8', '--es-line': 'rgba(201,135,108,0.35)',
+  '--es-bgWarm': '#173C2B', '--es-surface': 'rgba(251,245,242,0.1)', '--es-gold': '#F0B9A8',
+};
+const CARD_SCOPE = {
+  '--es-ink': '#12301F', '--es-mute': '#4C5D51', '--es-surface': '#FBF5F2', '--es-line': 'transparent', '--es-gold': '#9A5444',
+};
 
 // Consecutive exercises sharing a superset letter are grouped under one bracket.
 function Groups({ items, tone, doneIds }) {
@@ -192,7 +214,7 @@ function Card({ ex, tone, done, inSuperset }) {
   return (
     <Link
       to={`/dashboard/workout/${ex.id}`}
-      style={{ display: 'flex', alignItems: 'stretch', borderRadius: 18, overflow: 'hidden', background: COLORS.surface, border: `1px solid ${COLORS.line}`, textDecoration: 'none' }}
+      style={{ ...CARD_SCOPE, display: 'flex', alignItems: 'stretch', borderRadius: 18, overflow: 'hidden', background: COLORS.surface, border: `1px solid ${COLORS.line}`, textDecoration: 'none' }}
     >
       <ExerciseThumb media={ex.media} tone={tone} />
       <div style={{ flex: 1, minWidth: 0, padding: '14px 12px 14px 16px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
