@@ -7,6 +7,7 @@ import { supabase } from '../../lib/supabaseClient';
 import BottomNav from '../../components/BottomNav';
 import Monogram from '../../components/Monogram';
 import { SITE_BRAND, siteUrlFor } from '../../brand/site';
+import { PAYWALL_ON } from '../../lib/membership';
 
 // Loads the member's profile once, switches the theme to their edition, and
 // hands { profile, edition } to every dashboard screen via useOutletContext().
@@ -21,15 +22,20 @@ export default function DashboardLayout() {
       if (!userId) return setState({ loading: false, profile: null });
       const { data } = await supabase.from('user_profiles').select('*').eq('id', userId).single();
       const { data: adminRow } = await supabase.from('admins').select('user_id').eq('user_id', userId).maybeSingle();
+      // Paid, comped or admin. Checked only once payments are live.
+      const { data: member } = PAYWALL_ON ? await supabase.rpc('is_member') : { data: true };
       if (SITE_BRAND) setPath(SITE_BRAND);
       else if (data?.edition) setPath(data.edition);
-      setState({ loading: false, profile: data, isAdmin: !!adminRow });
+      setState({ loading: false, profile: data, isAdmin: !!adminRow, member: !!member });
     })();
   }, []);
 
   if (state.loading) {
     return <div style={{ minHeight: '100vh', background: COLORS.bg }} />;
   }
+
+  // Payments are live and this account has no active membership yet
+  if (PAYWALL_ON && !state.member) return <Navigate to="/join" replace />;
 
   // Signed in but never finished onboarding (or picked an edition): start over.
   const ownEdition = getEdition(state.profile?.edition);
