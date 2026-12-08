@@ -20,6 +20,33 @@ Faith-rooted fitness web app. React + Vite + Supabase, deployed on Netlify.
 
 All brand tokens (colors, fonts, copy, the 4 onboarding paths) live in `src/brand/tokens.js` — this is the single source of truth if anything needs to change.
 
+## Founding membership (Founding 200)
+
+The first 200 members pay **$10/month for life**; after that, **$25/month**. Payments run through Stripe Checkout; the app never touches card details.
+
+**Launch stages** (Netlify env var `VITE_LAUNCH` on each site, then redeploy):
+
+| `VITE_LAUNCH` | What people see |
+|---|---|
+| `waitlist` | Welcome page shows the founding offer and **Join the waitlist** (`/waitlist`). No payments. |
+| `live` | **Become a founding member** → create account → `/join` (Stripe Checkout) → `/welcome` → onboarding. The app is members only. |
+| blank | As before: open sign-up, no payment (local testing). |
+
+**One-time setup**
+
+1. Supabase SQL editor: run `supabase/founding_membership.sql` (subscriptions, waitlist, founding counter, `comp_access`).
+2. Stripe → Products: create **Eden Strong Membership** with two monthly prices, $10 (founding) and $25 (standard). Copy each `price_…` id.
+3. Stripe → Settings → Billing → Customer portal: turn it on (members cancel or update their card there).
+4. Stripe → Developers → Webhooks: add `https://<site>/.netlify/functions/stripe-webhook` with `checkout.session.completed` and `customer.subscription.created / updated / deleted`. Copy the signing secret.
+5. Netlify → environment variables: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_FOUNDING`, `STRIPE_PRICE_STANDARD`, `SUPABASE_SERVICE_ROLE_KEY`, `VITE_LAUNCH`, and optionally `VITE_META_PIXEL_ID`.
+6. Give yourself, John and testers free access: `update user_profiles set comp_access = true where id = '<user id>';` (admins always have access).
+
+**How the counter works:** `founding_status()` counts founding subscriptions that are active, trialing or past due. A founding member who cancels frees a spot; to make the first 200 sign-ups final instead, count every founding row ever created. The 200 lives in `founding_limit()`.
+
+**Tracking sources:** add `?src=` to any link (`?src=magazine`, `?src=church`, `?src=ig`). It's saved with waitlist sign-ups and on each Stripe checkout.
+
+**Files:** `netlify/functions/checkout.mjs`, `stripe-webhook.mjs`, `billing-portal.mjs`, `netlify/lib/stripe.mjs`; `src/lib/membership.js`, `src/lib/pixel.js`, `src/components/OfferCard.jsx`; screens `Join`, `Welcome`, `Waitlist`, `Terms`.
+
 ## Three websites from one codebase
 
 Eden Strong, Fidoryn, and Everlasting Love are three separate websites built from this one repo. Each Netlify site sets `VITE_BRAND`:
