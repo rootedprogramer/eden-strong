@@ -8,6 +8,9 @@ import { SITE_BRAND } from '../../brand/site';
 import { BrandMark } from '../../components/BrandArt';
 import { brandArt } from '../../brand/tokens';
 import { useTheme as useBrandTheme } from '../../theme/ThemeContext';
+import { PAYWALL_ON, rememberSource } from '../../lib/membership';
+import OfferCard from '../../components/OfferCard';
+import { pixelEvent, pixelPage } from '../../lib/pixel';
 
 export default function SignUp() {
   const navigate = useNavigate();
@@ -16,6 +19,7 @@ export default function SignUp() {
   const edition = getEdition(SITE_BRAND || params.get('edition') || recallEdition());
   const { setPath } = useTheme();
   useEffect(() => { if (edition) setPath(edition.id); }, [edition?.id]);
+  useEffect(() => { pixelPage(); rememberSource(); }, []);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -32,7 +36,9 @@ export default function SignUp() {
       return;
     }
     rememberEdition(edition.id);
-    navigate(`/onboarding?edition=${edition.id}`);
+    pixelEvent('CompleteRegistration');
+    // When payments are live, members choose their membership before onboarding
+    navigate(PAYWALL_ON ? '/join' : `/onboarding?edition=${edition.id}`);
   };
 
   // Everyone has to pick Women, Men, or Together first.
@@ -48,7 +54,8 @@ export default function SignUp() {
       <div style={{ fontFamily: FONTS.display, fontSize: 32, color: COLORS.ink, marginTop: 20, fontStyle: 'italic' }}>
         Begin your season
       </div>
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 28 }}>
+      {PAYWALL_ON && <div style={{ marginTop: 20 }}><OfferCard compact /></div>}
+      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: PAYWALL_ON ? 18 : 28 }}>
         <input
           type="email"
           required
