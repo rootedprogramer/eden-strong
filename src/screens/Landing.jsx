@@ -6,6 +6,9 @@ import { Dumbbell, Apple, BookOpen, Users } from 'lucide-react';
 import { useTheme } from '../theme/ThemeContext';
 import Monogram from '../components/Monogram';
 import { GARDEN, GardenLight, roseGoldButton } from '../components/Garden';
+import OfferCard from '../components/OfferCard';
+import { WAITLIST_ON, PAYWALL_ON, rememberSource } from '../lib/membership';
+import { pixelPage } from '../lib/pixel';
 
 // The shared front door for all three brands. Uses fixed brand-family colors
 // (ivory, obsidian) rather than any one brand's theme.
@@ -126,6 +129,8 @@ function ClassicLanding({ edition }) {
 
   useEffect(() => {
     document.title = edition.name;
+    pixelPage();
+    rememberSource();
   }, [edition.id]);
 
   const features = [
@@ -169,13 +174,13 @@ function ClassicLanding({ edition }) {
           {!art.logo && <div style={{ fontFamily: FONTS.script, fontSize: 36, color: COLORS.gold, marginTop: heroHasName ? 4 : 18, lineHeight: 1.15 }}>{edition.script}</div>}
           <p style={{ fontFamily: FONTS.body, fontSize: 15, color: COLORS.ink, lineHeight: 1.6, margin: '14px auto 0', maxWidth: 340 }}>{edition.tagline}</p>
 
+          <div style={{ marginTop: 22 }}><OfferCard compact /></div>
           <button
-            onClick={() => navigate('/signup')}
-            style={{ width: '100%', marginTop: 24, padding: 16, borderRadius: 16, border: 'none', background: COLORS.ink, color: COLORS.bg, fontFamily: FONTS.body, fontSize: 16, fontWeight: 600, cursor: 'pointer' }}
+            onClick={() => navigate(WAITLIST_ON ? '/waitlist' : '/signup')}
+            style={{ width: '100%', marginTop: 14, padding: 16, borderRadius: 16, border: 'none', background: COLORS.ink, color: COLORS.bg, fontFamily: FONTS.body, fontSize: 16, fontWeight: 600, cursor: 'pointer' }}
           >
-            Join {edition.name}
+            {WAITLIST_ON ? 'Join the waitlist' : PAYWALL_ON ? 'Become a founding member' : `Join ${edition.name}`}
           </button>
-          <div style={{ fontFamily: FONTS.body, fontSize: 13, color: COLORS.mute, marginTop: 10 }}>Founding members, $10 a month</div>
           <Link to="/signin" style={{ display: 'inline-block', marginTop: 6, padding: 10, fontFamily: FONTS.body, fontSize: 14, fontWeight: 600, color: COLORS.ink }}>
             Already a member? Sign in
           </Link>
@@ -203,7 +208,7 @@ function ClassicLanding({ edition }) {
 // Eden Strong's welcome: the emblem in the garden, with sunlight through the leaves
 function GardenWelcome({ edition }) {
   const navigate = useNavigate();
-  useEffect(() => { document.title = edition.name; }, []);
+  useEffect(() => { document.title = edition.name; pixelPage(); rememberSource(); }, []);
   return (
     <div style={{ position: 'relative', minHeight: '100vh', background: GARDEN.gradient, color: GARDEN.cream, overflow: 'hidden' }}>
       <svg aria-hidden="true" viewBox="0 0 390 844" preserveAspectRatio="xMidYMin slice" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
@@ -221,8 +226,9 @@ function GardenWelcome({ edition }) {
           <span style={{ width: 70, height: 1, background: GARDEN.roseLine }} />
         </div>
         <p style={{ position: 'relative', zIndex: 2, margin: '14px 0 0', fontFamily: FONTS.body, fontSize: 14, lineHeight: 1.6, textAlign: 'center', color: GARDEN.creamText }}>Workouts for every season, nourishing meal plans, daily devotionals, and gentle care for your heart.</p>
-        <button onClick={() => navigate('/signup')} style={{ ...roseGoldButton, position: 'relative', zIndex: 2, width: '100%', marginTop: 26 }}>
-          Begin your journey
+        <div style={{ position: 'relative', zIndex: 2, width: '100%', marginTop: 22 }}><OfferCard compact dark /></div>
+        <button onClick={() => navigate(WAITLIST_ON ? '/waitlist' : '/signup')} style={{ ...roseGoldButton, position: 'relative', zIndex: 2, width: '100%', marginTop: 16 }}>
+          {WAITLIST_ON ? 'Join the waitlist' : PAYWALL_ON ? 'Become a founding member' : 'Begin your journey'}
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={GARDEN.ink} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
         </button>
         <Link to="/signin" style={{ position: 'relative', zIndex: 2, marginTop: 10, padding: 12, fontFamily: FONTS.body, fontSize: 14, fontWeight: 500, color: '#F3D9CF' }}>I already have an account</Link>

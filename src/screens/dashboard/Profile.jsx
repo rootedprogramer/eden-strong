@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabaseClient';
 import { useIsAdmin } from '../../lib/admin';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, ChevronRight } from 'lucide-react';
+import { PAYWALL_ON, PRICES, openBillingPortal, useSubscription } from '../../lib/membership';
 
 export default function Profile() {
   const navigate = useNavigate();
@@ -49,12 +50,7 @@ export default function Profile() {
 
       {edition.id === 'together' && <CoupleCard profile={profile} />}
 
-      <div style={cardStyle}>
-        <div style={labelStyle}>Membership</div>
-        <div style={{ fontFamily: FONTS.display, fontSize: 18, color: COLORS.ink, marginTop: 6, fontStyle: 'italic' }}>
-          {edition.name} · Founding member — $10/mo
-        </div>
-      </div>
+      <MembershipCard edition={edition} />
 
       <button
         onClick={handleSignOut}
@@ -68,8 +64,42 @@ export default function Profile() {
 
       <div style={{ marginTop: 28, display: 'flex', gap: 16, flexWrap: 'wrap', fontFamily: FONTS.body, fontSize: 13 }}>
         <Link to="/privacy" style={{ color: COLORS.mute }}>Privacy policy</Link>
+        <Link to="/terms" style={{ color: COLORS.mute }}>Membership terms</Link>
       </div>
       <DeleteAccount />
+    </div>
+  );
+}
+
+// Plan, price and a link to Stripe's portal to update the card or cancel
+function MembershipCard({ edition }) {
+  const sub = useSubscription();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const plan = sub?.plan;
+  const price = plan === 'standard' ? PRICES.standard : PRICES.founding;
+  const active = sub && ['active', 'trialing', 'past_due'].includes(sub.status);
+  const label = !PAYWALL_ON && !sub
+    ? `${edition.name} · Founding member`
+    : active
+      ? `${edition.name} · ${plan === 'standard' ? 'Member' : 'Founding member'}, $${price}/mo`
+      : sub === undefined ? '…' : `${edition.name} · Complimentary access`;
+  const manage = async () => {
+    setBusy(true); setError('');
+    try { const { url } = await openBillingPortal(); window.location.assign(url); }
+    catch (e) { setError(e.message); setBusy(false); }
+  };
+  return (
+    <div style={cardStyle}>
+      <div style={labelStyle}>Membership</div>
+      <div style={{ fontFamily: FONTS.display, fontSize: 18, color: COLORS.ink, marginTop: 6, fontStyle: 'italic' }}>{label}</div>
+      {sub?.status === 'past_due' && <div style={{ fontFamily: FONTS.body, fontSize: 13, color: '#B0413E', marginTop: 6 }}>Your last payment didn’t go through. Update your card to keep your {plan === 'founding' ? 'founding price' : 'membership'}.</div>}
+      {sub?.stripe_customer_id && (
+        <button onClick={manage} disabled={busy} style={{ marginTop: 12, fontFamily: FONTS.body, fontSize: 13, fontWeight: 600, color: COLORS.ink, background: 'none', border: `1px solid ${COLORS.line}`, padding: '10px 16px', borderRadius: 999, cursor: 'pointer' }}>
+          {busy ? 'Opening…' : 'Manage membership'}
+        </button>
+      )}
+      {error && <div role="alert" style={{ fontFamily: FONTS.body, fontSize: 13, color: '#B0413E', marginTop: 8 }}>{error}</div>}
     </div>
   );
 }

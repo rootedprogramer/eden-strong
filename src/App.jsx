@@ -20,6 +20,10 @@ import CookRecipe from './screens/dashboard/CookRecipe';
 import MealPlan from './screens/dashboard/MealPlan';
 import MealPlans from './screens/dashboard/MealPlans';
 import Privacy from './screens/Privacy';
+import Terms from './screens/Terms';
+import Join from './screens/Join';
+import Welcome from './screens/Welcome';
+import Waitlist from './screens/Waitlist';
 import { PrayForOthers, PrayerListPage } from './screens/dashboard/Prayer';
 import { PrayerPlanPage, PrayerStepPage } from './screens/dashboard/PrayerPlans';
 import Glow from './screens/dashboard/glow/Glow';
@@ -53,6 +57,10 @@ export default function App() {
         <Route path="/signup" element={<SignUp />} />
         <Route path="/signin" element={<SignIn />} />
         <Route path="/privacy" element={<Privacy />} />
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/waitlist" element={<Waitlist />} />
+        <Route path="/join" element={<RequireAuth><Join /></RequireAuth>} />
+        <Route path="/welcome" element={<RequireAuth><Welcome /></RequireAuth>} />
         <Route
           path="/onboarding"
           element={
