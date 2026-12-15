@@ -52,12 +52,14 @@ export default function DashboardLayout() {
 
   return (
     <div style={{ minHeight: '100vh', background: COLORS.bg }}>
+      {/* On iPhone, keep the clock and battery area solid so nothing scrolls under it */}
+      <div aria-hidden="true" style={{ position: 'fixed', top: 0, left: 0, right: 0, height: 'env(safe-area-inset-top, 0px)', background: COLORS.bgWarm, zIndex: 6 }} />
       {/* Phone-width column, centered on bigger screens */}
-      <div style={{ maxWidth: 480, margin: '0 auto', minHeight: '100vh', background: COLORS.bg, paddingBottom: 84 }}>
+      <div style={{ maxWidth: 480, margin: '0 auto', minHeight: '100vh', background: COLORS.bg, paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'calc(84px + env(safe-area-inset-bottom, 0px))' }}>
         <header
           style={{
             position: 'sticky',
-            top: 0,
+            top: 'env(safe-area-inset-top, 0px)',
             zIndex: 5,
             display: 'grid',
             gridTemplateColumns: '44px 1fr 44px',
