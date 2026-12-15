@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { List, Timer, Square, Play, Plus, Check, ChevronRight, Dumbbell } from 'lucide-react';
 import { COLORS, FONTS, tint, toneColor } from '../../brand/tokens';
 import SubHeader from '../../components/SubHeader';
@@ -13,6 +13,7 @@ const REST_SECONDS = 90;
 export default function Exercise() {
   const { exerciseId } = useParams();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const [ctx, setCtx] = useState(null); // { uid, ex, next }
   const [rows, setRows] = useState([]); // [{ reps, weight, seconds, done }]
   const [comment, setComment] = useState('');
@@ -33,8 +34,18 @@ export default function Exercise() {
       const i = list.findIndex((e) => e.id === exerciseId);
       if (i < 0) return setCtx({ missing: true });
       const ex = list[i];
+      // Supersets: the run of exercises around this one that share its letter
+      let group = null;
+      if (ex.superset_group) {
+        let s = i;
+        let e = i;
+        while (s > 0 && list[s - 1].superset_group === ex.superset_group) s--;
+        while (e < list.length - 1 && list[e + 1].superset_group === ex.superset_group) e++;
+        if (e > s) group = list.slice(s, e + 1);
+      }
+      const afterGroup = group ? list[list.indexOf(group[group.length - 1]) + 1] || null : null;
       const data = { uid: userData?.user?.id };
-      setCtx({ uid: data.uid, ex, next: list[i + 1] || null, dayId: row.program_day_id, timedTarget: parseSeconds(ex.reps) });
+      setCtx({ uid: data.uid, ex, next: list[i + 1] || null, dayId: row.program_day_id, timedTarget: parseSeconds(ex.reps), group, afterGroup });
 
       // Today's saved sets
       const { data: saved } = await supabase
@@ -79,6 +90,11 @@ export default function Exercise() {
     })();
   }, [exerciseId]);
 
+  // Arriving from the end of a superset round: start the rest timer
+  useEffect(() => {
+    if (params.get('rest')) setRest(REST_SECONDS);
+  }, [exerciseId]);
+
   // Rest timer tick
   useEffect(() => {
     if (rest === null) return;
@@ -101,7 +117,33 @@ export default function Exercise() {
     );
   }
 
-  const { uid, ex, next, timedTarget } = ctx;
+  const { uid, ex, next, timedTarget, group } = ctx;
+
+  // In a superset, move back and forth between the exercises until every round is done
+  const groupIndex = group ? group.findIndex((e) => e.id === ex.id) : -1;
+  const rounds = group ? Math.max(...group.map((e) => e.sets || 1)) : 0;
+  const doneCount = rows.filter((r) => r.done).length;
+  let upNext = next;
+  let upLabel = 'Up next';
+  if (group) {
+    if (groupIndex < group.length - 1) {
+      upNext = group[groupIndex + 1];
+      upLabel = 'Superset: go to';
+    } else if (doneCount < rounds) {
+      upNext = group[0];
+      upLabel = 'Superset: round ' + Math.min(doneCount + 1, rounds) + ' of ' + rounds;
+    } else {
+      upNext = ctx.afterGroup;
+    }
+  }
+  const goSuperset = (index) => {
+    let to;
+    if (groupIndex < group.length - 1) to = '/dashboard/workout/' + group[groupIndex + 1].id;
+    else if (index + 1 < rounds) to = '/dashboard/workout/' + group[0].id + '?rest=1';
+    else if (ctx.afterGroup) to = '/dashboard/workout/' + ctx.afterGroup.id + '?rest=1';
+    else to = '/dashboard/workout?day=' + ctx.dayId;
+    setTimeout(() => navigate(to), 500);
+  };
   const timed = !!timedTarget;
   const sectionTone = SECTIONS.find((s) => s.key === sectionOf(ex))?.tone || 'ink';
 
@@ -143,7 +185,8 @@ export default function Exercise() {
         setPr(w);
         setTimeout(() => setPr(null), 4000);
       }
-      setRest(REST_SECONDS);
+      if (group) goSuperset(index);
+      else setRest(REST_SECONDS);
     }
   };
 
@@ -170,6 +213,11 @@ export default function Exercise() {
             <div style={{ fontFamily: FONTS.body, fontSize: 13, color: COLORS.mute }}>Goal: {prescription(ex)}</div>
           </div>
           {ex.note && <div style={{ fontFamily: FONTS.body, fontSize: 13, color: COLORS.mute, marginTop: 6 }}>{ex.note}</div>}
+          {group && (
+            <div style={{ marginTop: 10, padding: '10px 12px', borderRadius: 12, background: tint(COLORS.gold, 14), fontFamily: FONTS.body, fontSize: 13, fontWeight: 600, color: COLORS.ink, lineHeight: 1.45 }}>
+              Superset, round {Math.min(doneCount + 1, rounds)} of {rounds}: {group.map((e) => e.name).join(' + ')}. Do one set, then tap the check to go to the next exercise.
+            </div>
+          )}
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 16 }}>
             {rows.map((row, i) =>
@@ -238,14 +286,14 @@ export default function Exercise() {
 
         {/* Up next */}
         <button
-          onClick={() => navigate(next ? `/dashboard/workout/${next.id}` : `/dashboard/workout?day=${ctx.dayId}`)}
+          onClick={() => navigate(upNext ? `/dashboard/workout/${upNext.id}` : `/dashboard/workout?day=${ctx.dayId}`)}
           style={{ marginTop: 16, width: '100%', display: 'flex', alignItems: 'stretch', borderRadius: 18, overflow: 'hidden', background: COLORS.surface, border: `1px solid ${COLORS.line}`, padding: 0, cursor: 'pointer', textAlign: 'left' }}
         >
-          {next ? <ExerciseThumb media={next.media} tone={SECTIONS.find((s) => s.key === sectionOf(next))?.tone} size={76} /> : null}
+          {upNext ? <ExerciseThumb media={upNext.media} tone={SECTIONS.find((s) => s.key === sectionOf(upNext))?.tone} size={76} /> : null}
           <div style={{ flex: 1, padding: '14px 16px' }}>
-            <div style={{ fontFamily: FONTS.body, fontSize: 12, fontWeight: 600, color: COLORS.mute }}>{next ? 'Up next' : 'All done'}</div>
+            <div style={{ fontFamily: FONTS.body, fontSize: 12, fontWeight: 600, color: COLORS.mute }}>{upNext ? upLabel : 'All done'}</div>
             <div style={{ fontFamily: FONTS.body, fontSize: 17, fontWeight: 600, color: COLORS.ink, marginTop: 2 }}>
-              {next ? next.name : 'Back to mark the workout complete'}
+              {upNext ? upNext.name : 'Back to mark the workout complete'}
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', paddingRight: 14 }}><ChevronRight size={22} color={COLORS.ink} /></div>

@@ -48,14 +48,15 @@ import Coaches from './screens/dashboard/Coaches';
 import Workout from './screens/dashboard/Workout';
 import Exercise from './screens/dashboard/Exercise';
 import RequireAuth from './components/RequireAuth';
+import SignedInRedirect from './components/SignedInRedirect';
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Landing />} />
+        <Route path="/" element={<SignedInRedirect><Landing /></SignedInRedirect>} />
         <Route path="/signup" element={<SignUp />} />
-        <Route path="/signin" element={<SignIn />} />
+        <Route path="/signin" element={<SignedInRedirect><SignIn /></SignedInRedirect>} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/waitlist" element={<Waitlist />} />

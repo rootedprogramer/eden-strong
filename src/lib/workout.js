@@ -1,4 +1,5 @@
 import { supabase } from './supabaseClient';
+import { withPhoto } from './exercisePhotos';
 
 export const todayISO = () => {
   const d = new Date();
@@ -100,7 +101,7 @@ async function prepareExercises(list) {
     const { data: rows } = await supabase.from('exercise_media').select('*').in('name', names);
     media = Object.fromEntries((rows || []).map((r) => [r.name, r]));
   }
-  return exercises.map((e) => ({ ...e, media: media[e.name] || null }));
+  return exercises.map((e) => ({ ...e, media: withPhoto(e.name, media[e.name]) }));
 }
 
 // Loads one program day (with exercises) by its id
