@@ -113,17 +113,24 @@ function CheckIn({ today, history, onSaved }) {
   const [feelings, setFeelings] = useState(today?.feelings || []);
   const [note, setNote] = useState(today?.note || '');
   const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(null);
+  const [error, setError] = useState('');
 
   const save = async () => {
     setSaving(true);
-    await saveCheckin({ mood, feelings, note });
+    setError('');
+    const { error: err } = await saveCheckin({ mood, feelings, note });
     setSaving(false);
+    if (err) return setError('Your check-in didn’t save. Check your connection and try again.');
+    // Show what was just saved right away, while the history reloads
+    setSaved({ mood, feelings, note });
     setEditing(false);
     onSaved();
   };
   const flip = (f) => setFeelings((cur) => (cur.includes(f) ? cur.filter((x) => x !== f) : [...cur, f]));
-  const current = moodOf(today?.mood);
-  const firstFeeling = (today?.feelings || [])[0];
+  const shown = today || saved;
+  const current = moodOf(shown?.mood);
+  const firstFeeling = (shown?.feelings || [])[0];
 
   return (
     <section style={{ marginTop: 20, padding: 18, borderRadius: 22, background: COLORS.surface, border: `1px solid ${COLORS.line}` }}>
@@ -159,6 +166,7 @@ function CheckIn({ today, history, onSaved }) {
               <button onClick={save} disabled={saving} style={{ marginTop: 12, width: '100%', padding: '14px 0', borderRadius: 999, border: 'none', background: COLORS.deep, color: '#fff', fontFamily: FONTS.body, fontSize: 15, fontWeight: 600, cursor: 'pointer' }}>
                 {saving ? 'Saving…' : 'Save check-in'}
               </button>
+              {error && <div role="alert" style={{ marginTop: 10, fontFamily: FONTS.body, fontSize: 13, color: COLORS.rose }}>{error}</div>}
             </>
           )}
         </>
@@ -167,12 +175,12 @@ function CheckIn({ today, history, onSaved }) {
           <span aria-hidden="true" style={{ width: 28, height: 28, borderRadius: '50%', background: current?.color }} />
           <span>
             <span style={{ display: 'block', fontFamily: FONTS.body, fontSize: 16, fontWeight: 700, color: COLORS.ink }}>{current?.label}</span>
-            {today.feelings?.length > 0 && <span style={{ display: 'block', fontFamily: FONTS.body, fontSize: 13, color: COLORS.mute }}>{today.feelings.join(', ')}</span>}
+            {shown?.feelings?.length > 0 && <span style={{ display: 'block', fontFamily: FONTS.body, fontSize: 13, color: COLORS.mute }}>{shown.feelings.join(', ')}</span>}
           </span>
         </div>
       )}
 
-      {!editing && today && (today.mood <= 2 ? (
+      {!editing && shown && (shown.mood <= 2 ? (
         <div style={{ marginTop: 14, padding: '14px 16px', borderRadius: 16, background: tint(COLORS.rose, 22), fontFamily: FONTS.body, fontSize: 14, color: COLORS.ink, lineHeight: 1.55 }}>
           Thank you for being honest. Hard days are real, and you don’t have to carry this alone. Try a calming tool below, text someone you trust, or <Link to="/dashboard/mind/help" style={{ color: COLORS.ink, fontWeight: 700 }}>see where to get support</Link>.
         </div>
