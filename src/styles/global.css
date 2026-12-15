@@ -19,3 +19,20 @@ button {
 a {
   text-decoration: none;
 }
+
+html {
+  background: var(--es-bg, #F5EFE5);
+}
+
+/* Nothing should ever push the page sideways */
+html, body {
+  overflow-x: clip;
+}
+
+/* iPhone zooms in on any text box smaller than 16px and doesn't zoom back out,
+   which cuts words off the right edge. Keep text boxes at 16px on iPhone. */
+@supports (-webkit-touch-callout: none) {
+  input, textarea, select {
+    font-size: 16px !important;
+  }
+}
