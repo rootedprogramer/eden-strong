@@ -47,6 +47,7 @@ import Habits from './screens/dashboard/Habits';
 import Coaches from './screens/dashboard/Coaches';
 import Learn from './screens/dashboard/Learn';
 import Shop from './screens/dashboard/Shop';
+import BodyScan from './screens/dashboard/BodyScan';
 import Workout from './screens/dashboard/Workout';
 import Exercise from './screens/dashboard/Exercise';
 import RequireAuth from './components/RequireAuth';
@@ -126,6 +127,7 @@ export default function App() {
           <Route path="coaches" element={<Coaches />} />
           <Route path="learn" element={<Learn />} />
           <Route path="shop" element={<Shop />} />
+          <Route path="body-scan" element={<BodyScan />} />
           <Route path="workout" element={<Workout />} />
           <Route path="workout/:exerciseId" element={<Exercise />} />
         </Route>
