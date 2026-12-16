@@ -1,19 +1,24 @@
-# Builds the Eden Strong iPhone app in the cloud and sends it to TestFlight.
+# Builds the iPhone apps in the cloud and sends them to TestFlight.
 # Runs on Codemagic's Macs, so no Mac is needed. Start a build from the
 # Codemagic dashboard (or it runs on each push to main, see triggering).
+#
+# One codebase, two apps: Eden Strong (women) and Fidoryn (men). The Fidoryn
+# workflow switches the iPhone project's name, bundle ID, icon and splash
+# screen to Fidoryn before building. Fidoryn's icon and splash live in
+# ios-brands/fidoryn/.
 workflows:
   eden-strong-ios:
     name: Eden Strong iOS to TestFlight
     max_build_duration: 60
     instance_type: mac_mini_m2
     integrations:
-      app_store_connect: Eden Strong  # the name you give your App Store Connect API key in Codemagic
+      app_store_connect: Eden Strong # the name you give your App Store Connect API key in Codemagic
     environment:
       groups:
-        - eden_strong                 # holds VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
+        - eden_strong # holds VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
       vars:
         BUNDLE_ID: com.therootedco.edenstrong
-        APP_STORE_APPLE_ID: 6841557082  # Eden Strong's Apple ID in App Store Connect
+        APP_STORE_APPLE_ID: 6841557082 # Eden Strong's Apple ID in App Store Connect
       node: 22
       xcode: latest
       ios_signing:
@@ -30,6 +35,57 @@ workflows:
         script: npm ci
       - name: Build the Eden Strong web app
         script: VITE_BRAND=eden-strong npm run build
+      - name: Copy it into the iPhone project
+        script: npx cap sync ios
+      - name: Set up code signing
+        script: xcode-project use-profiles
+      - name: Set the build number
+        script: |
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          NEXT=$(( ${LATEST:-0} + 1 ))
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $NEXT;/g" ios/App/App.xcodeproj/project.pbxproj
+          echo "Build number $NEXT"
+      - name: Build the app
+        script: xcode-project build-ipa --project "ios/App/App.xcodeproj" --scheme "App"
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+
+  fidoryn-ios:
+    name: Fidoryn iOS to TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: Eden Strong # same App Store Connect API key; it covers every app on the account
+    environment:
+      groups:
+        - eden_strong # same Supabase project as Eden Strong
+      vars:
+        BUNDLE_ID: com.therootedco.fidoryn
+        APP_STORE_APPLE_ID: 6847906819 # Fidoryn's Apple ID in App Store Connect
+      node: 22
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.therootedco.fidoryn
+    scripts:
+      - name: Install packages
+        script: npm ci
+      - name: Build the Fidoryn web app
+        script: VITE_BRAND=fidoryn npm run build
+      - name: Switch the iPhone project to Fidoryn
+        script: |
+          sed -i '' 's/"appId": "com.therootedco.edenstrong"/"appId": "com.therootedco.fidoryn"/; s/"appName": "Eden Strong"/"appName": "Fidoryn"/; s/#0E2B1E/#110F0E/g' capacitor.config.json
+          sed -i '' 's/PRODUCT_BUNDLE_IDENTIFIER = com.therootedco.edenstrong;/PRODUCT_BUNDLE_IDENTIFIER = com.therootedco.fidoryn;/g' ios/App/App.xcodeproj/project.pbxproj
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Fidoryn" ios/App/App/Info.plist
+          cp ios-brands/fidoryn/AppIcon-512@2x.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+          for f in splash-2732x2732.png splash-2732x2732-1.png splash-2732x2732-2.png; do
+            cp ios-brands/fidoryn/splash.png "ios/App/App/Assets.xcassets/Splash.imageset/$f"
+          done
+          grep -c com.therootedco.fidoryn ios/App/App.xcodeproj/project.pbxproj
       - name: Copy it into the iPhone project
         script: npx cap sync ios
       - name: Set up code signing
