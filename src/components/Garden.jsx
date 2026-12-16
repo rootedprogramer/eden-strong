@@ -1,19 +1,63 @@
 // The Eden Strong garden look: deep green gradients with soft sunlight
 // coming through leaves, rose-gold accents, and hand-painted botanicals.
 
-export const GARDEN = {
+import { SITE_BRAND } from '../brand/site';
+
+// Fidoryn and Everlasting Love share a few of these screens (prayer plans,
+// the Prayer tab, onboarding). For them the same names give their own colors,
+// the leaf light is left out, and the painted flowers and sprigs aren't shown.
+const EDEN = {
   gradient: 'linear-gradient(165deg, #1B4430 0%, #0E2B1E 55%, #071E16 100%)',
   roseGold: 'linear-gradient(180deg, #F4C9B8 0%, #DE9C84 100%)',
   blush: 'linear-gradient(180deg, #FBF1EC 0%, #F6E2DA 100%)',
+  button: 'linear-gradient(165deg, #1B4430 0%, #0B2419 100%)',
   cream: '#FBF5F2',
   creamText: '#EADDD6',
   roseText: '#F0B9A8', // script and labels on green
   roseLine: '#C9876C', // rose-gold lines
+  accent: '#8F4A55', // deep rose text on blush
+  bar: '#12301F', // progress and timer on blush
   ink: '#12301F',
-  flowers: '/brand/eden-strong/garden-flowers.webp',
-  sprig: '/brand/eden-strong/garden-sprig.webp',
-  emblem: '/brand/eden-strong/emblem.jpg',
 };
+const OTHER = {
+  men: {
+    gradient: 'linear-gradient(165deg, #2E2F2B 0%, #1C1D1B 55%, #0F0F0E 100%)',
+    roseGold: 'linear-gradient(180deg, #ECE6DA 0%, #CFC5B3 100%)',
+    blush: 'linear-gradient(180deg, #171817 0%, #0F0F0E 100%)',
+    button: 'linear-gradient(165deg, #3A3B37 0%, #232421 100%)',
+    cream: '#F2EDE4', creamText: '#CFC8BC', roseText: '#D8CFC0', roseLine: '#8A8272',
+    accent: '#D8CFC0', bar: '#D8CFC0', ink: '#0F0F0E',
+  },
+  together: {
+    gradient: 'linear-gradient(165deg, #3A4133 0%, #2E3328 55%, #1A1C18 100%)',
+    roseGold: 'linear-gradient(180deg, #DDE0CB 0%, #B9BE9E 100%)',
+    blush: 'linear-gradient(180deg, #1A1C18 0%, #121311 100%)',
+    button: 'linear-gradient(165deg, #4B5141 0%, #2E3328 100%)',
+    cream: '#F5F0E8', creamText: '#D6D0C4', roseText: '#B9BE9E', roseLine: '#7E846A',
+    accent: '#B9BE9E', bar: '#B9BE9E', ink: '#121311',
+  },
+};
+
+// The brand on screen right now (ThemeContext keeps it on <html data-brand>)
+export function currentBrand() {
+  const b = typeof document !== 'undefined' ? document.documentElement.dataset.brand : '';
+  return b || SITE_BRAND || 'women';
+}
+
+// True on Eden Strong, where the full garden look (light, flowers, sprigs) shows
+export function isGarden() {
+  return currentBrand() === 'women';
+}
+
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+const palette = () => OTHER[currentBrand()] || EDEN;
+
+// Each value is read when a screen draws, so it always matches the brand
+export const GARDEN = Object.defineProperties({ emblem: '/brand/eden-strong/emblem.jpg' }, {
+  ...Object.fromEntries(Object.keys(EDEN).map((k) => [k, { enumerable: true, get: () => palette()[k] }])),
+  flowers: { enumerable: true, get: () => (isGarden() ? '/brand/eden-strong/garden-flowers.webp' : BLANK) },
+  sprig: { enumerable: true, get: () => (isGarden() ? '/brand/eden-strong/garden-sprig.webp' : BLANK) },
+});
 
 const LEAF = 'M0 0 C14 -16 40 -16 56 0 C40 16 14 16 0 0Z';
 const RAYS = [18, 27, 36, 47, 58];
@@ -25,6 +69,7 @@ const SPOTS = [
 
 // Soft sun through leaves. Fills its parent (which needs position: relative).
 export function GardenLight({ strength = 1, id = 'g' }) {
+  if (!isGarden()) return null;
   const W = 400, H = 800;
   return (
     <svg aria-hidden="true" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
@@ -59,7 +104,7 @@ export function GardenPanel({ children, style, flowers = false, flowerStyle, lig
   return (
     <div style={{ position: 'relative', overflow: 'hidden', background: GARDEN.gradient, color: GARDEN.cream, ...style }}>
       {light > 0 && <GardenLight strength={light} id={id} />}
-      {flowers && <img src={GARDEN.flowers} alt="" aria-hidden="true" style={{ position: 'absolute', right: -100, bottom: -30, width: 260, height: 'auto', transform: 'rotate(-18deg)', pointerEvents: 'none', ...flowerStyle }} />}
+      {flowers && isGarden() && <img src={GARDEN.flowers} alt="" aria-hidden="true" style={{ position: 'absolute', right: -100, bottom: -30, width: 260, height: 'auto', transform: 'rotate(-18deg)', pointerEvents: 'none', ...flowerStyle }} />}
       <div style={{ position: 'relative' }}>{children}</div>
     </div>
   );
@@ -67,17 +112,23 @@ export function GardenPanel({ children, style, flowers = false, flowerStyle, lig
 
 // Leaf sprigs that peek in from the edges of a screen
 export function Sprig({ side = 'right', style }) {
+  if (!isGarden()) return null;
   const flip = side === 'right' ? 'scaleX(-1) ' : '';
   return <img src={GARDEN.sprig} alt="" aria-hidden="true" style={{ position: 'absolute', width: 110, height: 'auto', pointerEvents: 'none', transform: `${flip}rotate(-14deg)`, ...style }} />;
 }
 
-export const roseGoldButton = {
+// Button styles. Spread them ({ ...roseGoldButton }) so the colors are read when drawn.
+const BUTTON = {
   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, minHeight: 54, padding: '0 22px',
-  borderRadius: 999, border: 'none', background: GARDEN.roseGold, color: GARDEN.ink,
+  borderRadius: 999, border: 'none',
   fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: 20, fontWeight: 600, textDecoration: 'none',
-  boxShadow: '0 6px 18px rgba(0,0,0,0.22)', cursor: 'pointer',
+  cursor: 'pointer',
 };
-export const greenButton = {
-  ...roseGoldButton, background: 'linear-gradient(165deg, #1B4430 0%, #0B2419 100%)', color: GARDEN.cream,
-  boxShadow: '0 6px 16px rgba(11,36,25,0.28)',
-};
+export const roseGoldButton = Object.defineProperties({ ...BUTTON, boxShadow: '0 6px 18px rgba(0,0,0,0.22)' }, {
+  background: { enumerable: true, get: () => GARDEN.roseGold },
+  color: { enumerable: true, get: () => GARDEN.ink },
+});
+export const greenButton = Object.defineProperties({ ...BUTTON, boxShadow: '0 6px 16px rgba(11,36,25,0.28)' }, {
+  background: { enumerable: true, get: () => GARDEN.button },
+  color: { enumerable: true, get: () => GARDEN.cream },
+});
