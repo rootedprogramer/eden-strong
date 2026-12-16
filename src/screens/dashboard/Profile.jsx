@@ -29,7 +29,7 @@ export default function Profile() {
         </div>
       )}
 
-      {edition?.id === 'women' && (
+      {edition && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10, marginTop: 18 }}>
           {[['My progress', '/dashboard/progress'], ['Habits', '/dashboard/habits'], ['Community', '/dashboard/community'], ['Learn', '/dashboard/learn'], ['Shop', '/dashboard/shop']].map(([t, to]) => (
             <Link key={to} to={to} style={{ padding: '16px 10px', borderRadius: 18, background: COLORS.surface, border: `1px solid ${COLORS.line}`, textAlign: 'center', textDecoration: 'none', fontFamily: FONTS.display, fontSize: 18, fontWeight: 600, color: COLORS.ink }}>{t}</Link>
