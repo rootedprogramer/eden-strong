@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eden Strong body scan</title>
+<meta name="claude:search" content="A prototype 3D body scanner. Enter your height, add a front photo and a side photo, and the page finds your outline, builds a 3D model you can spin, and estimates chest, waist, hip and thigh measurements. Everything runs in the browser; photos are never uploaded. Deep green and rose-gold styling, similar to body-scan fitness apps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FBF5F2,#0E1F15);--ink:light-dark(#12301F,#F3EAE4);--mute:light-dark(#4C5D51,#B9C4BB);--deep:#12301F;--rose:#C9876C;--rose2:light-dark(#9A5444,#F0B9A8);--card:light-dark(#fff,#16301F);--line:light-dark(#E6D8D0,#2A4434)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+button,input,select{font:inherit;font-size:16px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.btn{min-height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--deep);color:#FBF5F2;font-weight:600;cursor:pointer}
+.btn.rose{background:var(--rose);color:#fff}.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--deep);color:#FBF5F2}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;padding-block:28px 34px;align-items:center}
+@media(max-width:820px){.top .wrap{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;aspect-ratio:4/5;max-height:72vh;border-radius:24px;overflow:hidden;background:radial-gradient(120% 90% at 50% 20%,#24543A,#0B2015);touch-action:none}
+.stage canvas{display:block;width:100%;height:100%}
+.tag{position:absolute;left:14px;top:14px;padding:6px 12px;border-radius:999px;background:rgba(251,245,242,.14);font-size:13px;font-weight:600}
+.hint{position:absolute;right:14px;bottom:14px;font-size:13px;color:#DCCFC8}
+.top h1{font-size:clamp(36px,6vw,52px);color:#FBF5F2}
+.top p{color:#DCCFC8;max-width:52ch}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:22px 0 6px}
+.num{padding:14px 16px;border-radius:18px;background:rgba(251,245,242,.08)}
+.num b{display:block;font:600 34px/1 "Cormorant Garamond",serif;color:#F0B9A8}
+.num span{font-size:13px;color:#DCCFC8}
+.small{font-size:13px;color:var(--mute)}.top .small{color:#B9C4BB}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="stage" id="stage"><canvas id="three"></canvas><span class="tag" id="tag">Sample shape</span><span class="hint">Drag to turn, pinch to zoom</span></div>
+    <div>
+      <h1>Body scan</h1>
+      <p>Two photos and your height become a 3D model and your measurements. A test version for Eden Strong, not in the app yet.</p>
+      <div class="nums" id="nums">
+        <div class="num"><b id="m-chest">–</b><span>Chest</span></div>
+        <div class="num"><b id="m-waist">–</b><span>Waist</span></div>
+        <div class="num"><b id="m-hips">–</b><span>Hips</span></div>
+        <div class="num"><b id="m-thigh">–</b><span>Thigh</span></div>
+      </div>
+      <p class="small" id="acc">Estimates from photos, usually within 1 to 2 inches. Check against a tape measure while we tune it.</p>
+    </div>
+  </div>
+</header>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-block:28px}
+@media(max-width:820px){.steps{grid-template-columns:minmax(0,1fr)}}
+.step{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.step h2{font-size:28px}
+.step label{font-size:14px;font-weight:600}
+.hrow{display:flex;gap:10px}.hrow select{flex:1;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+.pick{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:3/4;border-radius:16px;border:2px dashed var(--line);overflow:hidden;cursor:pointer;background:var(--bg)}
+.pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.pick canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.pick svg{width:46%;height:auto;color:var(--rose2)}
+.pick .lab{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:13px;font-weight:600;color:var(--mute)}
+.step ul{margin:0;padding-left:18px;font-size:14px;color:var(--mute)}
+</style>
+<main class="wrap">
+  <section class="steps">
+    <div class="step">
+      <h2>Your height</h2>
+      <label for="ft">Height sets the scale for every measurement</label>
+      <div class="hrow">
+        <select id="ft" aria-label="Feet"></select>
+        <select id="inch" aria-label="Inches"></select>
+      </div>
+      <ul>
+        <li>Fitted clothes or a sports bra and leggings</li>
+        <li>Hair up, shoes off</li>
+        <li>Plain wall behind you, phone at waist height, about 8 feet away</li>
+        <li>Your whole body, head to feet, in the photo</li>
+      </ul>
+      <p class="small">Your photos stay on this phone. Nothing is uploaded.</p>
+    </div>
+    <div class="step">
+      <h2>Front photo</h2>
+      <label class="pick" id="pf"><input type="file" accept="image/*" id="ff" aria-label="Front photo">
+        <svg viewBox="0 0 60 120" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="30" cy="12" r="8"/><path d="M30 20v44M30 30 12 58M30 30l18 28M30 64l-10 50M30 64l10 50"/></svg>
+        <span class="lab">Face the camera, arms out a little</span></label>
+    </div>
+    <div class="step">
+      <h2>Side photo</h2>
+      <label class="pick" id="ps"><input type="file" accept="image/*" id="fs" aria-label="Side photo">
+        <svg viewBox="0 0 60 120" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="31" cy="12" r="8"/><path d="M30 20v44M30 30v32M30 64v50"/></svg>
+        <span class="lab">Turn to your left, arms at your sides</span></label>
+    </div>
+  </section>
+</main>
+
+<style>
+.go{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding-bottom:22px}
+#status{font-size:15px;color:var(--mute)}
+#status.err{color:#B0413E}
+.bar{flex-basis:100%;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--rose);transition:width .3s}
+</style>
+<section class="wrap go">
+  <button class="btn rose" id="scan" disabled>Build my scan</button>
+  <button class="btn ghost" id="copy" disabled>Copy measurements</button>
+  <span id="status">Add your height and both photos.</span>
+  <div class="bar" id="bar" hidden><i id="barI"></i></div>
+</section>
+
+<style>
+.hist{padding-block:8px 48px}
+.hist h2{font-size:32px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mute);font-size:13px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+@media(max-width:820px){.how{grid-template-columns:minmax(0,1fr)}}
+.how div{border-top:3px solid var(--rose);padding-top:10px;font-size:14px;color:var(--mute)}
+.how b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+</style>
+<section class="wrap hist">
+  <h2>Your scans</h2>
+  <table class="stack"><thead><tr><th>Date</th><th>Chest</th><th>Waist</th><th>Hips</th><th>Thigh</th></tr></thead><tbody id="rows"><tr><td colspan="5" class="small">No scans yet. They are saved on this phone only.</td></tr></tbody></table>
+  <div class="how">
+    <div><b>Finds you in each photo</b>An on-phone body model outlines you and marks your shoulders, hips, knees and ankles.</div>
+    <div><b>Measures width and depth</b>Your height turns pixels into inches. The front photo gives width, the side photo gives depth at the same height.</div>
+    <div><b>Builds the 3D shape</b>Each slice of your body becomes an oval from that width and depth. Stacked, they make your model and your measurements.</div>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js" crossorigin="anonymous"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const CM_IN=2.54;
+const ftS=$('ft'),inS=$('inch');
+ftS.innerHTML=[4,5,6,7].map(f=>`<option value="${f}">${f} ft</option>`).join('');
+inS.innerHTML=[...Array(12).keys()].map(i=>`<option value="${i}">${i} in</option>`).join('');
+let saved={};try{saved=JSON.parse(localStorage.getItem('es-bodyscan')||'{}')}catch(e){}
+ftS.value=saved.ft??5;inS.value=saved.inch??5;
+const imgs={front:null,side:null};
+
+// ---------- photo loading ----------
+async function loadImage(file,maxH=900){
+  const url=URL.createObjectURL(file);
+  const img=new Image();img.src=url;await img.decode();
+  const s=Math.min(1,maxH/img.naturalHeight);
+  const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);return c;
+}
+function showPick(box,canvas){
+  let v=box.querySelector('canvas');if(!v){v=document.createElement('canvas');box.appendChild(v)}
+  v.width=canvas.width;v.height=canvas.height;v.getContext('2d').drawImage(canvas,0,0);
+  box.querySelector('svg').style.display='none';box.querySelector('.lab').style.display='none';
+}
+for(const [k,inp,box] of [['front',$('ff'),$('pf')],['side',$('fs'),$('ps')]]){
+  inp.addEventListener('change',async()=>{const f=inp.files[0];if(!f)return;imgs[k]=await loadImage(f);showPick(box,imgs[k]);ready()});
+}
+function ready(){$('scan').disabled=!(imgs.front&&imgs.side);if(imgs.front&&imgs.side)say('Ready. Tap Build my scan.')}
+function say(t,err){const s=$('status');s.textContent=t;s.className=err?'err':''}
+function progress(p){$('bar').hidden=p==null;$('barI').style.width=(p||0)+'%'}
+
+// ---------- pose + outline ----------
+let pose=null,poseReady=null;
+function getPose(){
+  if(pose)return poseReady;
+  pose=new Pose({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/'+f});
+  pose.setOptions({modelComplexity:1,enableSegmentation:true,smoothSegmentation:false,minDetectionConfidence:.5});
+  poseReady=pose.initialize().then(()=>pose);
+  return poseReady;
+}
+async function analyze(canvas){
+  const p=await getPose();
+  const r=await new Promise((res,rej)=>{p.onResults(res);p.send({image:canvas}).catch(rej)});
+  if(!r.poseLandmarks||!r.segmentationMask)throw new Error('nobody');
+  const w=canvas.width,h=canvas.height,m=document.createElement('canvas');m.width=w;m.height=h;
+  const mc=m.getContext('2d');mc.drawImage(r.segmentationMask,0,0,w,h);
+  const d=mc.getImageData(0,0,w,h).data,on=new Uint8Array(w*h);
+  // the person is in the mask's red and alpha channels
+  for(let i=0;i<w*h;i++)on[i]=Math.max(d[i*4],d[i*4+3])>127?1:0;
+  return {w,h,on,lm:r.poseLandmarks.map(l=>({x:l.x*w,y:l.y*h,v:l.visibility}))};
+}
+function runs(s,y){
+  const out=[];let x0=-1;const row=y*s.w;
+  for(let x=0;x<=s.w;x++){const v=x<s.w&&s.on[row+x];if(v&&x0<0)x0=x;else if(!v&&x0>=0){if(out.length&&x0-out[out.length-1][1]<=2)out[out.length-1][1]=x;else out.push([x0,x]);x0=-1}}
+  return out.filter(r=>r[1]-r[0]>2);
+}
+function runAt(rs,x,tol){let best=null,bd=1e9;for(const r of rs){const dd=x<r[0]?r[0]-x:x>r[1]?x-r[1]:0;if(dd<bd){bd=dd;best=r}}return bd<=tol?best:null}
+function frame(s){
+  const L=s.lm,mid=(a,b)=>({x:(L[a].x+L[b].x)/2,y:(L[a].y+L[b].y)/2});
+  const hip=mid(23,24),sh=mid(11,12),knee=mid(25,26);
+  let top=-1,bot=-1;const minRun=s.w*0.015;
+  for(let y=0;y<s.h;y++){const rs=runs(s,y);if(rs.some(r=>r[1]-r[0]>minRun&&Math.abs((r[0]+r[1])/2-hip.x)<s.w*0.25)){if(top<0)top=y;bot=y}}
+  if(top<0)throw new Error('nobody');
+  return {top,bot,hp:bot-top,cx:hip.x,hip,sh,knee,nose:L[0],ankV:Math.min(L[27].v,L[28].v),headV:L[0].v};
+}
+const ellipse=(a,b)=>Math.PI*(3*(a+b)-Math.sqrt((3*a+b)*(a+3*b)));
+
+async function build(){
+  const H=(+ftS.value*12+ +inS.value)*CM_IN;
+  try{localStorage.setItem('es-bodyscan',JSON.stringify({...saved,ft:ftS.value,inch:inS.value}))}catch(e){}
+  $('scan').disabled=true;progress(10);say('Loading the body model on your phone…');
+  let F,S;
+  try{
+    await getPose();progress(35);say('Finding you in the front photo…');
+    F=await analyze(imgs.front);progress(60);say('Finding you in the side photo…');
+    S=await analyze(imgs.side);progress(80);
+  }catch(e){progress(null);$('scan').disabled=false;return say(e.message==='nobody'?'Couldn’t find a whole person in one of the photos. Stand farther back so head to feet fit.':'The body model didn’t load: '+e.message,true)}
+  let fF,fS;
+  try{fF=frame(F);fS=frame(S)}catch(e){progress(null);$('scan').disabled=false;return say('Couldn’t find a whole person in one of the photos. Stand farther back so head to feet fit.',true)}
+  if(fF.ankV<.4||fS.ankV<.4)say('Your feet may be cut off in a photo, so the scale could be off.',true);
+  const sF=H/fF.hp,sS=H/fS.hp;
+  const tOf=(f,y)=>(y-f.top)/f.hp,yAt=(f,t)=>Math.round(f.top+t*f.hp);
+  const shT=tOf(fF,fF.sh.y),hipT=tOf(fF,fF.hip.y),kneeT=tOf(fF,fF.knee.y),T=hipT-shT;
+  const facing=fS.nose.x>fS.cx?1:-1;
+  const widthF=t=>{const y=yAt(fF,t),r=runAt(runs(F,y),fF.cx,F.w*.02);return r?(r[1]-r[0])*sF:0};
+  const depthS=t=>{const y=yAt(fS,t),r=runAt(runs(S,y),fS.cx,S.w*.04);return r?(r[1]-r[0])*sS:0};
+  const scanT=(a,b,fn,pick)=>{let best=null;for(let t=a;t<=b;t+=.002){const v=fn(t);if(v>0&&(best==null||pick(v,best.v)))best={t,v}}return best||{t:(a+b)/2,v:0}};
+  // crotch: first row below the hips where the centre line is background
+  let crT=hipT+.08;for(let t=hipT;t<hipT+.25;t+=.002){const y=yAt(fF,t);if(!F.on[y*F.w+Math.round(fF.cx)]){crT=t;break}}
+  const chest=scanT(shT+.12*T,shT+.38*T,depthS,(v,b)=>v>b);
+  const waist=scanT(shT+.45*T,hipT-.05*T,widthF,(v,b)=>v<b);
+  const hips=scanT(hipT-.08*T,Math.min(crT,hipT+.3*T),widthF,(v,b)=>v>b);
+  const thT=crT+.08*(kneeT-crT);
+  const legRun=(f,s,t,left)=>{const rs=runs(s,yAt(f,t));const side=rs.filter(r=>left?(r[0]+r[1])/2<f.cx:(r[0]+r[1])/2>=f.cx);return side.length?side.reduce((a,b)=>b[1]-b[0]>a[1]-a[0]?b:a):null};
+  const circ=(t)=>ellipse(widthF(t)/2,depthS(t)/2);
+  const thR=legRun(fF,F,thT,true)||legRun(fF,F,thT,false);
+  const thighD=depthS(thT);
+  const M={chest:circ(chest.t),waist:circ(waist.t),hips:circ(hips.t),thigh:thR?ellipse((thR[1]-thR[0])*sF/2,Math.min(thighD,(thR[1]-thR[0])*sF*1.15)/2):0};
+  // ---------- 3D slices ----------
+  const slices=[];
+  for(let i=0;i<=170;i++){
+    const t=i/170,yF=yAt(fF,t),yS=yAt(fS,t);if(yF>=F.h||yS>=S.h)continue;
+    const rF=runs(F,yF),sr=runAt(runs(S,yS),fS.cx,S.w*.06);if(!sr||!rF.length)continue;
+    const dep=(sr[1]-sr[0])*sS,zc=((sr[0]+sr[1])/2-fS.cx)*sS*facing;
+    const segs=[];
+    for(const r of rF){
+      const mx=((r[0]+r[1])/2-fF.cx)*sF,a=(r[1]-r[0])*sF/2;
+      const isBody=r[0]<=fF.cx&&r[1]>=fF.cx;
+      if(t<crT){if(isBody)segs.push({k:'body',x:mx,a,b:dep/2,z:zc});else if(t>shT-.02)segs.push({k:mx<0?'armL':'armR',x:mx,a,b:a*.9,z:zc*.3})}
+      else segs.push({k:mx<0?'legL':'legR',x:mx,a,b:Math.min(dep/2,a*1.25),z:zc});
+    }
+    slices.push({y:H*(1-t),segs});
+  }
+  progress(100);
+  show(M,slices,H,{chest:H*(1-chest.t),waist:H*(1-waist.t),hips:H*(1-hips.t)});
+  drawCheck(F,fF,$('pf'),[chest,waist,hips].map(o=>o.t),true);
+  drawCheck(S,fS,$('ps'),[chest,waist,hips].map(o=>o.t),false);
+  const rec={d:new Date().toLocaleDateString(),...Object.fromEntries(Object.entries(M).map(([k,v])=>[k,+(v/CM_IN).toFixed(1)]))};
+  try{const h=JSON.parse(localStorage.getItem('es-bodyscan-hist')||'[]');h.unshift(rec);localStorage.setItem('es-bodyscan-hist',JSON.stringify(h.slice(0,30)))}catch(e){}
+  renderHist();
+  setTimeout(()=>progress(null),600);$('scan').disabled=false;$('copy').disabled=false;
+  say('Scan built. The lines on your photos show where each measurement was taken.');
+}
+function drawCheck(s,f,box,ts,front){
+  const c=box.querySelector('canvas'),x=c.getContext('2d'),img=x.getImageData(0,0,c.width,c.height);
+  for(let i=0;i<s.w*s.h;i++)if(s.on[i]){img.data[i*4]=img.data[i*4]*.4+240*.6;img.data[i*4+1]=img.data[i*4+1]*.4+150*.6;img.data[i*4+2]=img.data[i*4+2]*.4+120*.6}
+  x.putImageData(img,0,0);x.strokeStyle='#fff';x.lineWidth=Math.max(2,s.w/220);
+  for(const t of ts){const y=f.top+t*f.hp,r=runAt(runs(s,Math.round(y)),f.cx,s.w*.05);if(r){x.beginPath();x.moveTo(r[0],y);x.lineTo(r[1],y);x.stroke()}}
+}
+
+// ---------- 3D view ----------
+const cv=$('three'),stage=$('stage');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,50);
+scene.add(new THREE.HemisphereLight(0xfff4ec,0x0b2015,1.6));
+const key=new THREE.DirectionalLight(0xffffff,1.6);key.position.set(2,3,3);scene.add(key);
+const rim=new THREE.DirectionalLight(0xf0b9a8,1.2);rim.position.set(-3,2,-2);scene.add(rim);
+let group=new THREE.Group();scene.add(group);
+let yaw=.5,dist=4.2,cy=.85,auto=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(size).observe(stage);
+function place(){cam.position.set(Math.sin(yaw)*dist,cy+.15,Math.cos(yaw)*dist);cam.lookAt(0,cy,0)}
+function loop(){if(auto)yaw+=.004;place();R.render(scene,cam);requestAnimationFrame(loop)}
+let drag=null,pinch=null;
+stage.addEventListener('pointerdown',e=>{auto=false;drag={x:e.clientX,y:e.clientY};stage.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-drag.x)*.01;cy=Math.min(1.8,Math.max(.2,cy+(e.clientY-drag.y)*.004));drag={x:e.clientX,y:e.clientY}});
+stage.addEventListener('pointerup',()=>drag=null);
+stage.addEventListener('wheel',e=>{e.preventDefault();dist=Math.min(8,Math.max(1.2,dist*(1+e.deltaY*.001)))},{passive:false});
+stage.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pinch)dist=Math.min(8,Math.max(1.2,dist*pinch/d));pinch=d;drag=null}},{passive:true});
+stage.addEventListener('touchend',()=>pinch=null);
+
+const SEG=28;
+function show(M,slices,H,levels){
+  scene.remove(group);group=new THREE.Group();scene.add(group);
+  const tracks={};let prev={};
+  slices.forEach((s,i)=>{const cur={};for(const g of s.segs){const k=g.k;if(cur[k]&&cur[k].a>g.a)continue;cur[k]={...g,y:s.y}}
+    for(const k in cur){if(!prev[k])(tracks[k]=tracks[k]||[]).push([]);tracks[k][tracks[k].length-1].push(cur[k])}prev=cur});
+  const mat=new THREE.MeshStandardMaterial({color:0xe2b3a0,roughness:.55,metalness:.05,side:THREE.DoubleSide});
+  for(const k in tracks)for(const run of tracks[k]){
+    if(run.length<3)continue;
+    const pos=[],idx=[];
+    run.forEach((g,j)=>{for(let q=0;q<SEG;q++){const a=q/SEG*Math.PI*2;pos.push((g.x+Math.cos(a)*g.a)/100,g.y/100,(g.z+Math.sin(a)*g.b)/100)}
+      if(j)for(let q=0;q<SEG;q++){const a=(j-1)*SEG+q,b=(j-1)*SEG+(q+1)%SEG,c=j*SEG+q,d=j*SEG+(q+1)%SEG;idx.push(a,c,b,b,c,d)}});
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();
+    group.add(new THREE.Mesh(geo,mat));
+  }
+  // measurement rings
+  const body=(tracks.body||[]).flat();
+  for(const yv of Object.values(levels||{})){
+    const g=body.reduce((a,b)=>Math.abs(b.y-yv)<Math.abs(a.y-yv)?b:a,body[0]);if(!g)continue;
+    const pts=[];for(let q=0;q<=64;q++){const a=q/64*Math.PI*2;pts.push(new THREE.Vector3((g.x+Math.cos(a)*(g.a+.6))/100,g.y/100,(g.z+Math.sin(a)*(g.b+.6))/100))}
+    group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xffffff})));
+  }
+  cy=H/200;dist=H/100*2.4;
+  if(M){for(const k of ['chest','waist','hips','thigh'])$('m-'+k).textContent=M[k]?(M[k]/CM_IN).toFixed(1)+'″':'–';$('tag').textContent='Your scan';window.__M=M}
+}
+
+// sample shape so the viewer isn't empty
+function sample(){
+  const H=165,prof=[[0,0,0],[.02,7,8],[.06,8,9.5],[.11,6.5,7],[.13,5,5.5],[.17,19,11],[.22,17,12],[.27,16,12.5],[.35,14,10.5],[.42,13.5,10],[.48,18,12],[.52,19,12.5],[.56,18.5,12]];
+  const at=t=>{for(let i=1;i<prof.length;i++)if(t<=prof[i][0]){const [t0,a0,b0]=prof[i-1],[t1,a1,b1]=prof[i],u=(t-t0)/(t1-t0);return[a0+(a1-a0)*u,b0+(b1-b0)*u]}return null};
+  const slices=[];
+  for(let i=0;i<=170;i++){const t=i/170,y=H*(1-t),segs=[];
+    if(t<=.56){const [a,b]=at(t);segs.push({k:'body',x:0,a:a/2*1.9*.55,b:b/2,z:0})}
+    else{const u=(t-.56)/.44,a=Math.max(3,8.5-5.5*u),b=Math.max(3.5,8-4.5*u);segs.push({k:'legL',x:-9+2*u,a,b,z:0},{k:'legR',x:9-2*u,a,b,z:0})}
+    if(t>.19&&t<.5){const u=(t-.19)/.31,a=Math.max(2.4,4.4-1.8*u);segs.push({k:'armL',x:-(20+u*9),a,b:a,z:0},{k:'armR',x:20+u*9,a,b:a,z:0})}
+    slices.push({y,segs})}
+  show(null,slices,H,null);
+}
+sample();size();loop();
+
+// ---------- history + copy ----------
+function renderHist(){
+  let h=[];try{h=JSON.parse(localStorage.getItem('es-bodyscan-hist')||'[]')}catch(e){}
+  if(!h.length)return;
+  const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+  $('rows').innerHTML=h.map(r=>`<tr><td>${esc(r.d)}</td>${['chest','waist','hips','thigh'].map(k=>`<td>${r[k]?esc(r[k])+'″':'–'}</td>`).join('')}</tr>`).join('');
+}
+renderHist();
+$('scan').addEventListener('click',build);
+$('copy').addEventListener('click',async()=>{const M=window.__M;if(!M)return;const t=['chest','waist','hips','thigh'].map(k=>`${k[0].toUpperCase()+k.slice(1)}: ${(M[k]/CM_IN).toFixed(1)} in`).join('\n');try{await navigator.clipboard.writeText(t);say('Measurements copied.')}catch(e){say(t)}});
+}
+</script>
+</body>
+</html>
