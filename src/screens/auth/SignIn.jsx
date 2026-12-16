@@ -6,6 +6,7 @@ import { supabase } from '../../lib/supabaseClient';
 import { BrandMark } from '../../components/BrandArt';
 import { brandArt } from '../../brand/tokens';
 import { useTheme as useBrandTheme } from '../../theme/ThemeContext';
+import BrandLockup from '../../components/BrandLockup';
 
 export default function SignIn() {
   const navigate = useNavigate();
@@ -86,10 +87,11 @@ const buttonStyle = {
   marginTop: 8,
 };
 
-// The full brand logo when there is one (Eden Strong), otherwise the small mark
+// The full brand logo: Eden Strong's artwork, or the monogram lockup for the others
 function LogoOrMark() {
   const { path } = useBrandTheme();
   const logo = brandArt(path).logo;
   if (logo) return <div style={{ width: '100%', maxWidth: 340, margin: '0 auto', background: '#0B2419', borderRadius: 24, padding: 0, overflow: 'hidden', boxSizing: 'border-box' }}><img src={logo} alt="" style={{ width: '100%', height: 'auto', display: 'block' }} /></div>;
+  if (path === 'men' || path === 'together') return <BrandLockup path={path} />;
   return <BrandMark kind="small" size={36} color={COLORS.gold} />;
 }
