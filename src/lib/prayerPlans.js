@@ -1,4 +1,6 @@
-// Eden Strong prayer plans. Original writing; scripture is KJV (public domain).
+// Prayer plans. Original writing; scripture is KJV (public domain).
+// Written for Eden Strong; MEN below swaps the steps that speak to women
+// so Fidoryn reads as written for men.
 // Each step: title, the verse it prays through, a short reflection, and prompts.
 
 export const PRAYER_PLANS = [
@@ -92,4 +94,52 @@ export const PRAYER_PLANS = [
   },
 ];
 
-export const planOf = (id) => PRAYER_PLANS.find((p) => p.id === id);
+// Fidoryn's versions of the steps that are written to women.
+// Keyed by plan id, then step number (0 = first step).
+const MEN = {
+  'lords-prayer': {
+    0: { title: 'Come as His son', reflect: 'Jesus starts with a relationship, not a request. You are not approaching a distant ruler. You are a son coming home to a Father who is glad to see you.' },
+  },
+  'praying-scripture': {
+    1: {
+      verse: 'It is God that girdeth me with strength, and maketh my way perfect.', ref: 'Psalm 18:32',
+      reflect: 'Strength is something God straps on you. You can face what is ahead with a steady heart, because He goes before you and makes your way sure.',
+      prompts: ['Tell Him where you feel weak right now.', 'Ask Him to gird you with strength for today.', 'Thank Him for a time He carried you through.'],
+    },
+    4: {
+      title: 'For your fatherhood', verse: 'Like as a father pitieth his children, so the LORD pitieth them that fear him.', ref: 'Psalm 103:13',
+      reflect: 'God shows you what a father is: patient, present, and kind. Let Him father you, so you can lead your children, or the young men watching you, the same way.',
+      prompts: ['Lift each of your children to Him by name.', 'Ask for patience and presence with them this week.', 'Give Him the pressure or regret you carry as a father.'],
+    },
+  },
+  'armor-of-god': {
+    0: { prompts: ['Ask Him to expose any lie you have believed.', 'Declare one truth from His Word over yourself.', 'Pray to be a man of truth in your words.'] },
+    6: { reflect: 'The armor is worn in prayer. Stay in conversation with God all day long, and remember the brothers standing beside you.' },
+  },
+  family: {
+    intro: 'Your prayers are one of the greatest gifts you can give the people you love. Cover your home, your wife, and your children with God’s Word.',
+    0: { reflect: 'You cannot hold your home together on your own strength. Invite God to be its builder, its foundation, and its peace, and ask Him to help you lead it well.' },
+    1: {
+      title: 'Your wife', verse: 'Husbands, love your wives, even as Christ also loved the church, and gave himself for it.', ref: 'Ephesians 5:25',
+      reflect: 'Pray for your wife, or for the wife God may bring, and ask Him to make you a husband who loves the way Christ loves: first, fully, and sacrificially.',
+      prompts: ['Pray for her relationship with God.', 'Ask for wisdom, patience, and protection over her.', 'Ask God to grow love and unity between you.'],
+    },
+  },
+};
+
+function forMen(plan) {
+  const edits = MEN[plan.id];
+  if (!edits) return plan;
+  return {
+    ...plan,
+    intro: edits.intro || plan.intro,
+    steps: plan.steps.map((step, i) => (edits[i] ? { ...step, ...edits[i] } : step)),
+  };
+}
+
+// The plans as written for a brand ('women', 'men' or 'together')
+export function plansFor(editionId) {
+  return editionId === 'men' ? PRAYER_PLANS.map(forMen) : PRAYER_PLANS;
+}
+
+export const planOf = (id, editionId) => plansFor(editionId).find((p) => p.id === id);
