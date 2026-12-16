@@ -324,8 +324,10 @@ export const HOME_TILES = [
   { id: 'nutrition', title: 'Nutrition', sub: 'Recipes and meal plans', to: '/dashboard/nutrition/recipes', image: null, tone: 'olive' },
   { id: 'mind', title: 'Renew', sub: 'Mental and emotional health: check-ins, heart work, and journaling', to: '/dashboard/mind', image: null, tone: 'sage' },
   { id: 'glow', title: 'Glow Up', sub: 'Natural skin, hair, body, and self-care', to: '/dashboard/glow', image: null, tone: 'rose', editions: ['women'] },
+  { id: 'learn', title: 'Learn something new', sub: 'Hobbies and skills, one small card at a time', to: '/dashboard/learn', image: null, tone: 'olive' },
   { id: 'community', title: 'Community', sub: 'Encouragement, prayer, and wins', to: '/dashboard/community', image: null, tone: 'sage' },
   { id: 'coaches', title: 'Meet your coaches', sub: 'Lex and John', to: '/dashboard/coaches', image: null, tone: 'ink' },
+  { id: 'shop', title: 'Shop', sub: 'Merch is coming soon', to: '/dashboard/shop', image: null, tone: 'rose' },
 ];
 
 // Shown in the "Questions?" card at the bottom of the home page.

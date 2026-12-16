@@ -45,6 +45,8 @@ import Progress from './screens/dashboard/Progress';
 import ProgressChart from './screens/dashboard/ProgressChart';
 import Habits from './screens/dashboard/Habits';
 import Coaches from './screens/dashboard/Coaches';
+import Learn from './screens/dashboard/Learn';
+import Shop from './screens/dashboard/Shop';
 import Workout from './screens/dashboard/Workout';
 import Exercise from './screens/dashboard/Exercise';
 import RequireAuth from './components/RequireAuth';
@@ -122,6 +124,8 @@ export default function App() {
           <Route path="progress/chart/:id" element={<ProgressChart />} />
           <Route path="habits" element={<Habits />} />
           <Route path="coaches" element={<Coaches />} />
+          <Route path="learn" element={<Learn />} />
+          <Route path="shop" element={<Shop />} />
           <Route path="workout" element={<Workout />} />
           <Route path="workout/:exerciseId" element={<Exercise />} />
         </Route>
