@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Body scan</title>
+<script>
+// Which app opened this page: ?brand=women (Eden Strong), men (Fidoryn) or together (Everlasting Love)
+window.SCAN_BRAND=(new URLSearchParams(location.search).get('brand')||'women').toLowerCase();
+window.SCAN_THEME={
+  women:{name:'Eden Strong',bg:'#0B1F15',panel:'#12301F',panel2:'#173C2B',ink:'#FBF5F2',mute:'#B9C4BB',rose:'#E7A88F',rose2:'#C9876C',btnInk:'#12301F',g1:'#1E4A33',g2:'#08180F',flow:'#12301F',soft:'rgba(231,168,143,.22)'},
+  men:{name:'Fidoryn',bg:'#0F0F0E',panel:'#1F201E',panel2:'#2A2B28',ink:'#F2EDE4',mute:'#A29C91',rose:'#D8CFC0',rose2:'#8A8272',btnInk:'#0F0F0E',g1:'#2E2F2B',g2:'#090909',flow:'#1C1D1B',soft:'rgba(216,207,192,.2)'},
+  together:{name:'Everlasting Love',bg:'#121311',panel:'#22251F',panel2:'#2E3328',ink:'#F5F0E8',mute:'#B0A99C',rose:'#B9BE9E',rose2:'#7E846A',btnInk:'#121311',g1:'#3A4133',g2:'#0C0D0B',flow:'#2E3328',soft:'rgba(185,190,158,.22)'},
+}[window.SCAN_BRAND]||null;
+if(!window.SCAN_THEME){window.SCAN_BRAND='women';window.SCAN_THEME={name:'Eden Strong'};}
+(function(){const t=window.SCAN_THEME,r=document.documentElement.style;for(const k of['bg','panel','panel2','ink','mute','rose','rose2','btnInk','g1','g2','flow','soft'])if(t[k])r.setProperty('--'+k,t[k]);document.title=t.name+' body scan'})();
+</script>
+<meta name="claude:search" content="A test version of a 3D body scanner for a fitness app. Choose a 2, 4 or 12 angle scan, prop up your phone, and turn in place while the camera guides you; the page builds a wireframe 3D model and estimates chest, waist, hip and thigh measurements, then compares two scans side by side with outline overlays and waist-to-hip ratio. Runs on the phone; photos are not uploaded. Deep green with rose-gold lines, similar to body-scan fitness apps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0B1F15;--panel:#12301F;--panel2:#173C2B;--ink:#FBF5F2;--mute:#B9C4BB;--rose:#E7A88F;--rose2:#C9876C;--btnInk:#12301F;--g1:#1E4A33;--g2:#08180F;--flow:#12301F;--soft:rgba(231,168,143,.22);--line:rgba(251,245,242,.12);--ok:#7FD08A;--bad:#E8746A}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+.btn{min-height:52px;padding:0 26px;border-radius:999px;border:0;background:var(--rose);color:var(--btnInk);font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+.muted{color:var(--mute)}.small{font-size:13px;color:var(--mute)}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:center;padding-block:22px 10px}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;aspect-ratio:4/5;max-height:74vh;border-radius:28px;overflow:hidden;background:radial-gradient(110% 80% at 50% 25%,var(--g1),var(--g2));touch-action:none}
+.stage canvas{display:block;width:100%;height:100%}
+.chip{position:absolute;left:14px;top:14px;padding:6px 12px;border-radius:999px;background:rgba(251,245,242,.1);font-size:13px;font-weight:600}
+.hint{position:absolute;right:14px;bottom:12px;font-size:12px;color:var(--mute)}
+.hero h1{font-size:clamp(40px,6vw,56px)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:20px 0 14px}
+.stat{padding:14px 16px;border-radius:18px;background:var(--panel)}
+.stat b{display:block;font:600 34px/1 "Cormorant Garamond",serif;color:var(--rose)}
+.stat span{font-size:13px;color:var(--mute)}
+.stat.wide{grid-column:span 2;display:flex;justify-content:space-between;align-items:baseline}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+</style>
+<style>.backapp{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:calc(env(safe-area-inset-top,0px) + 6px);color:var(--rose);font-weight:600;text-decoration:none}</style>
+<nav class="wrap"><a class="backapp" id="backapp" href="/dashboard">‹ Back to the app</a></nav>
+<header class="wrap hero">
+  <div class="stage" id="stage"><canvas id="three"></canvas><span class="chip" id="chip">Sample</span><span class="hint">Drag to turn</span></div>
+  <div>
+    <h1>Body scan</h1>
+    <p class="muted">Turn in place in front of your phone. You get a 3D model of your body and your measurements. A test version for <span id="bname">Eden Strong</span>.</p>
+    <div class="stats">
+      <div class="stat"><b id="m-chest">–</b><span>Chest</span></div>
+      <div class="stat"><b id="m-waist">–</b><span>Waist</span></div>
+      <div class="stat"><b id="m-hips">–</b><span>Hips</span></div>
+      <div class="stat"><b id="m-thigh">–</b><span>Thigh</span></div>
+      <div class="stat wide"><span>Waist-to-hip ratio</span><b id="m-whr">–</b></div>
+    </div>
+    <div class="row"><button class="btn" id="newscan">New scan</button><button class="btn ghost" id="copy" disabled>Copy measurements</button></div>
+    <p class="small" id="status">Estimates from photos. Check them against a tape measure while we tune it.</p>
+  </div>
+</header>
+
+<style>
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;padding-block:30px}
+@media(max-width:820px){.cmp{grid-template-columns:minmax(0,1fr)}}
+.cmp h2{font-size:36px;margin-bottom:12px}
+.seg{display:inline-flex;padding:4px;border-radius:999px;background:var(--panel);gap:4px}
+.seg button{min-height:40px;padding:0 16px;border-radius:999px;border:0;background:transparent;cursor:pointer;font-weight:600;color:var(--mute)}
+.seg button.on{background:var(--panel2);color:var(--ink)}
+.outl{margin-top:12px;border-radius:24px;background:radial-gradient(100% 70% at 50% 30%,var(--g1),var(--g2));aspect-ratio:3/4;max-height:70vh;width:100%}
+.legend{display:flex;justify-content:space-between;margin-top:10px;font-size:14px}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:8px 0 14px}
+.pick label{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+select{min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--panel);padding:0 12px}
+.ratio{padding:18px;border-radius:20px;background:var(--panel)}
+.ratio .line{display:flex;align-items:center;gap:10px;margin-top:10px}
+.ratio .line b{font:600 32px/1 "Cormorant Garamond",serif}
+.ratio .dots{flex:1;border-top:2px dotted var(--line)}
+.delta{font-weight:700;color:var(--rose)}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
+th,td{padding:10px 6px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+th{font-size:13px;font-weight:600;color:var(--mute)}
+</style>
+<section class="wrap cmp" id="compare">
+  <div>
+    <h2>Compare scans</h2>
+    <div class="seg" role="tablist" aria-label="View"><button class="on" data-v="side">Side</button><button data-v="front">Front</button></div>
+    <svg class="outl" id="outl" viewBox="0 0 300 400" role="img" aria-label="Body outlines from two scans"></svg>
+    <div class="legend"><span><i style="background:#F3EAE4"></i><span id="lgA">First</span></span><span><i style="background:var(--rose)"></i><span id="lgB">Latest</span></span></div>
+  </div>
+  <div>
+    <div class="pick">
+      <label>First scan<select id="selA"></select></label>
+      <label>Latest scan<select id="selB"></select></label>
+    </div>
+    <div class="ratio">
+      <div>Waist-to-hip ratio</div>
+      <div class="line"><b id="rA">–</b><span class="dots"></span><span class="delta" id="rD"></span><span class="dots"></span><b id="rB" style="color:var(--rose)">–</b></div>
+    </div>
+    <table><thead><tr><th></th><th>First</th><th>Latest</th><th>Change</th></tr></thead><tbody id="chg"></tbody></table>
+    <p class="small" id="cmpnote">Sample scans shown until you have two of your own. Scans are saved on this phone only.</p>
+  </div>
+</section>
+
+<style>
+.flow{position:fixed;inset:0;z-index:20;background:linear-gradient(180deg,var(--flow),var(--g2) 70%);overflow-y:auto}
+.flow .bar{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;padding:14px 16px}
+.flow .bar h3{text-align:center;font:600 17px/1.2 Montserrat,sans-serif}
+.x{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:rgba(251,245,242,.06);cursor:pointer;font-size:22px;line-height:1}
+.fs{max-width:520px;margin:0 auto;padding:6px 18px 40px;display:flex;flex-direction:column;gap:16px}
+.card{padding:18px;border-radius:22px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gh{font-size:36px}.center{text-align:center}
+.prog.top{max-width:520px;margin:0 auto 4px;width:calc(100% - 36px)}
+.tips{margin:0;padding-left:18px;color:var(--mute)}.tips li{margin-bottom:8px}.tips b{color:var(--ink)}
+.scene{width:100%;height:auto;border-radius:20px;background:rgba(0,0,0,.25)}
+.mode{padding:14px 10px;border-radius:18px;border:2px solid transparent;background:var(--panel2);cursor:pointer;text-align:left}
+.mode b{display:block;font-size:16px}.mode span{font-size:12px;color:var(--mute)}
+.mode.on{border-color:var(--rose)}
+.dial{position:relative;display:flex;justify-content:center;padding-top:6px}
+.dial img{height:340px;width:auto;position:relative;z-index:1}
+.dial svg{position:absolute;bottom:-6px;width:280px}
+.hgt{display:flex;gap:10px}.hgt select{flex:1}
+.step{font-size:13px;font-weight:700;color:var(--rose);letter-spacing:.02em}
+.angle{display:flex;align-items:center;gap:16px}
+.angle b{font:600 52px/1 "Cormorant Garamond",serif;min-width:96px}
+.angle .ph{width:46px;height:78px;border-radius:10px;border:3px solid var(--mute);transition:transform .2s}
+.angle.ok b{color:var(--ok)}.angle.ok .ph{border-color:var(--ok)}
+.go{align-self:center;width:180px;height:180px;border-radius:50%;border:16px solid var(--soft);background:var(--rose);color:var(--btnInk);font:700 20px/1.2 Montserrat,sans-serif;cursor:pointer;background-clip:padding-box}
+.go:disabled{opacity:.4}
+.up{position:relative;align-self:center;color:var(--rose);font-weight:600;padding:10px}.up input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.cam{position:relative;width:100%;aspect-ratio:9/16;max-height:72vh;border-radius:26px;overflow:hidden;background:#000;border:6px solid var(--bad);box-shadow:0 0 28px rgba(232,116,106,.45);transition:border-color .2s,box-shadow .2s}
+.cam.ok{border-color:var(--ok);box-shadow:0 0 28px rgba(127,208,138,.5)}
+.cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.cam .ghost{position:absolute;inset:6% 0 3%;margin:auto;height:91%;opacity:.28;pointer-events:none}
+.cam .big{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 88px/1 "Cormorant Garamond",serif;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.cam .pos{position:absolute;top:12px;left:0;right:0;text-align:center;font-weight:700;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.cam .say{position:absolute;bottom:14px;left:14px;right:14px;padding:12px;border-radius:16px;background:rgba(10,14,12,.82);text-align:center;font-weight:600}
+.dots{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--rose)}
+.posefig{display:flex;justify-content:center}.posefig img{height:300px;width:auto}
+.cam .tdial{position:absolute;top:44px;right:12px;width:84px;height:84px;padding:4px;border-radius:50%;background:rgba(10,12,11,.72)}
+.cam .hold{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.cam .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s}
+.cam .flash.on{opacity:.55;transition:none}
+.camtip{display:flex;align-items:center;justify-content:center;gap:8px;min-height:24px;font-weight:600;text-align:center}
+.camtip i{width:10px;height:10px;border-radius:50%;background:var(--bad);flex:none}.camtip.ok i{background:var(--ok)}
+.camrow{display:flex;gap:10px;justify-content:center}.camrow .btn{min-height:46px;padding:0 18px}
+.thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.thumbs button{position:relative;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#000;aspect-ratio:9/16;cursor:pointer}
+.thumbs img{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.thumbs span{position:absolute;left:6px;top:6px;padding:1px 7px;border-radius:999px;background:rgba(0,0,0,.6);font-size:12px;font-weight:700}
+.prog{height:6px;border-radius:9px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--rose);transition:width .3s}
+</style>
+<div class="flow" id="flow" hidden role="dialog" aria-modal="true" aria-labelledby="ftitle">
+  <div class="bar"><button class="x" id="back" aria-label="Back">‹</button><h3 id="ftitle">New scan</h3><button class="x" id="close" aria-label="Close">×</button></div>
+
+  <div class="prog top" aria-hidden="true"><i id="stepbar"></i></div>
+  <div class="fs" id="g1">
+    <div class="step" id="sn1"></div><h2 class="gh">How detailed?</h2>
+    <div class="modes" role="radiogroup" aria-label="Scan type">
+      <button class="mode" data-n="2" role="radio"><b>Quick</b><span>2 angles</span></button>
+      <button class="mode" data-n="4" role="radio"><b>Standard</b><span>4 angles</span></button>
+      <button class="mode on" data-n="12" role="radio"><b>Detailed</b><span>12 angles, most accurate</span></button>
+    </div>
+    <div class="dial"><img id="person" alt="A person standing with arms slightly out"><svg id="dialsvg" viewBox="0 0 280 70" aria-hidden="true"></svg></div>
+    <p class="muted center" id="modehint"></p>
+    <button class="btn" data-next>Continue</button>
+  </div>
+  <div class="fs" id="g2" hidden>
+    <div class="step"></div><h2 class="gh">How tall are you?</h2>
+    <p class="muted">Your height sets the scale for every measurement, so be as exact as you can.</p>
+    <div class="hgt"><select id="ft" aria-label="Feet"></select><select id="inch" aria-label="Inches"></select></div>
+    <button class="btn" data-next>Continue</button>
+  </div>
+  <div class="fs" id="g3" hidden>
+    <div class="step"></div><h2 class="gh">Get ready</h2>
+    <svg class="scene" viewBox="0 0 320 200" aria-hidden="true"><rect x="0" y="150" width="320" height="50" fill="rgba(251,245,242,.06)"/><rect x="18" y="96" width="70" height="8" rx="3" fill="#C9876C"/><rect x="26" y="104" width="6" height="46" fill="#9A5444"/><rect x="74" y="104" width="6" height="46" fill="#9A5444"/><rect x="70" y="66" width="12" height="30" rx="3" fill="#FBF5F2"/><path d="M82 72 L262 40 L262 160 L82 90Z" fill="rgba(127,208,138,.16)"/><image id="sceneP" x="222" y="30" width="80" height="124"/><text x="160" y="190" fill="#B9C4BB" font-size="11" text-anchor="middle" font-family="Montserrat">about 8 feet</text></svg>
+    <ul class="tips"><li><b>Phone at waist height</b>, standing up near the edge of a table or counter. Lean it on a mug or a book.</li><li><b>Fitted clothes</b>, hair up, shoes off.</li><li><b>Clear space</b> in front of a plain wall, with room to turn.</li></ul>
+    <button class="btn" data-next>Done, next</button>
+  </div>
+  <div class="fs" id="gp" hidden>
+    <div class="step"></div><h2 class="gh">Your pose</h2>
+    <div class="posefig"><img id="poseimg" alt="A person standing tall with feet hip-width apart and arms held a little out from the sides"></div>
+    <ul class="tips"><li><b>Feet hip-width apart</b>, toes pointing at the phone.</li><li><b>Arms a little out</b>, about a hand's width from your sides, so the camera can see between your arms and body.</li><li><b>Stand tall</b>, look straight ahead and breathe normally.</li><li><b>Turn on the same spot</b>, in small steps, only when your phone tells you to.</li></ul>
+    <button class="btn" data-next>Got it</button>
+  </div>
+  <div class="fs" id="g4" hidden>
+    <div class="step"></div><h2 class="gh">Phone angle</h2>
+    <p class="muted">Stand your phone up the way you'll use it. The number should be close to zero.</p>
+    <div class="angle" id="angle"><span class="ph" id="ph"></span><div><b id="deg">–</b><div class="small" id="degtxt">Tap Check angle to start.</div></div></div>
+    <button class="btn ghost" id="chkangle">Check angle</button>
+    <button class="btn" data-next>Continue</button>
+  </div>
+  <div class="fs" id="g5" hidden>
+    <div class="step"></div><h2 class="gh">Turn your volume up</h2>
+    <p class="muted">Past halfway, ringer on. Your phone tells you out loud when to turn.</p>
+    <button class="btn ghost" id="testsnd">Play a test sound</button>
+    <button class="btn" data-next>I can hear it</button>
+  </div>
+  <div class="fs" id="g6" hidden>
+    <div class="step"></div><h2 class="gh">Ready when you are</h2>
+    <p class="muted center" id="readytxt">Tap Start, stand the phone up, and walk back to your spot. Your phone will tell you where to stand, when to turn and when to hold still.</p>
+    <button class="go" id="start">Start scan</button>
+    <label class="up">Upload photos instead<input type="file" accept="image/*" multiple id="fm" aria-label="Upload photos in the order you turned"></label>
+  </div>
+  <div class="fs" id="f3" hidden>
+    <div class="cam" id="cam"><video id="vid" playsinline muted></video><img class="ghost" id="ghost" alt=""><span class="pos" id="pos"></span>
+      <svg class="tdial" id="tdial" viewBox="0 0 80 80" role="img" aria-label="Which way to face"></svg>
+      <svg class="hold" id="hold" viewBox="0 0 200 200" aria-hidden="true"></svg><span class="big" id="big"></span><span class="flash" id="flash"></span>
+      <span class="say" id="say" aria-live="polite">Green is good. Any red means you aren't fully in the frame yet.</span></div>
+    <div class="camtip" id="camtip" aria-live="polite"><i></i><span id="tiptxt">Getting the camera ready…</span></div>
+    <div class="dots" id="dots"></div>
+    <div class="camrow"><button class="btn ghost" id="redo" disabled>Redo last photo</button><button class="btn ghost" id="mute" aria-pressed="false">Mute voice</button></div>
+  </div>
+
+  <div class="fs" id="fr" hidden>
+    <h2 class="gh">Check your photos</h2>
+    <p class="muted">Each one should show your whole body, head to feet, with your arms a little out. Tap any photo to retake from that one.</p>
+    <div class="thumbs" id="thumbs"></div>
+    <button class="btn" id="build">Looks good, build my scan</button>
+    <button class="btn ghost" id="restart">Start over</button>
+  </div>
+  <div class="fs" id="f4" hidden>
+    <div class="card" style="text-align:center">
+      <h2 style="font-size:34px">Building your scan</h2>
+      <p class="muted" id="pmsg">Finding you in each photo…</p>
+      <div class="prog"><i id="pbar"></i></div>
+      <p class="small" style="margin-top:12px">This runs on your phone. Nothing is uploaded.</p>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js" crossorigin="anonymous"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const CM_IN=2.54,PI2=Math.PI*2;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const prefs=store.get('es-bodyscan',{});
+$('ft').innerHTML=[4,5,6,7].map(f=>`<option value="${f}">${f} ft</option>`).join('');
+$('inch').innerHTML=[...Array(12).keys()].map(i=>`<option value="${i}">${i} in</option>`).join('');
+$('ft').value=prefs.ft??5;$('inch').value=prefs.inch??5;
+const T=window.SCAN_THEME,MEN=window.SCAN_BRAND==='men';
+const hex=c=>parseInt((c||'#E7A88F').slice(1),16);
+$('bname').textContent=T.name;
+// the guide figure: a man for Fidoryn, a woman otherwise
+const FIG={male:MEN},MODEL_H=MEN?178:165;
+const heightCm=()=>(+$('ft').value*12+ +$('inch').value)*CM_IN;
+
+// ---------- a model person (used for the sample, the guides and the sample comparison) ----------
+const lerp=(a,b,u)=>a+(b-a)*u;
+function lin(tbl,t){t=Math.min(tbl[tbl.length-1][0],Math.max(tbl[0][0],t));for(let i=1;i<tbl.length;i++)if(t<=tbl[i][0]){const A=tbl[i-1],B=tbl[i],u=(t-A[0])/(B[0]-A[0]||1);return A.map((v,j)=>lerp(v,B[j],u))}return tbl[tbl.length-1]}
+// smooth curves: average the straight-line profile over a small window
+function interp(tbl,t){if(t<tbl[0][0]||t>tbl[tbl.length-1][0])return null;const out=lin(tbl,t).map(()=>0);let n=0;for(let d=-.014;d<=.0141;d+=.0035){lin(tbl,t+d).forEach((v,j)=>out[j]+=v);n++}return out.map(v=>v/n)}
+// half-width, half-depth and forward shift (cm) down a 165 cm woman, top of head = 0
+const TORSO=[[0,0,0,0],[.006,3.4,4,-.4],[.02,6.2,7.6,-.4],[.045,7.4,9.4,-.5],[.075,7.3,9.4,-.2],[.098,6.4,8.4,.6],[.115,5,6.4,1.4],[.128,4.2,5.2,.8],[.142,4.3,5.2,-.2],[.152,6,5.6,-.6],[.165,11.5,7.2,-.7],[.178,15.4,8.6,-.6],[.19,16.4,9.4,-.4],[.21,16,10.4,.2],[.235,15.4,11.8,1.2],[.258,15,12.8,2],[.28,14,11.6,1.3],[.31,13,10.4,.5],[.345,12.4,9.8,.1],[.37,12.6,10,-.2],[.4,14.4,10.8,-.8],[.43,16.6,11.8,-1.6],[.455,17.4,12.4,-2.1],[.475,17.2,12.2,-2],[.49,16.2,11.4,-1.4]];
+// hair gathered in a bun at the back of the head
+const BUN=[[.01,0,0,-9],[.018,2.6,2.6,-9.6],[.03,3.4,3.4,-10],[.042,2.8,2.8,-9.8],[.05,0,0,-9.4]];
+const LEG=[[.455,8.2,9.2,11,-1.2],[.49,8.6,8.8,10.6,-1],[.54,8.4,8.4,9.6,-.4],[.6,8.1,7.4,8.4,0],[.66,7.6,6.2,7,.3],[.715,7.2,5.2,5.8,.5],[.745,7,5,5.8,.1],[.79,6.8,5.4,6.6,-.9],[.84,6.6,4.8,5.8,-.8],[.9,6.3,3.6,4.2,-.2],[.945,6.2,2.8,3.2,0],[.965,6.2,3.1,4.4,1],[.985,6.2,3.6,7.6,2.6],[1,6.2,3.4,8,3]];
+// centre-out distance, then half-width and half-depth: hands are flat
+const ARM=[[.18,15.4,3.4,3.4],[.195,17,4.6,4.4],[.23,18.6,4.2,4.2],[.28,20.6,3.8,3.8],[.33,22.4,3.2,3.2],[.345,23,3.1,3.1],[.4,25.2,2.9,2.8],[.45,27.2,2.4,2.2],[.47,27.8,2.2,1.9],[.49,28.4,2.9,1.5],[.52,29.2,3,1.4],[.55,30,2.2,1.1],[.562,30.3,.8,.6]];
+// a man's build: broader shoulders and arms, flatter chest, narrower hips.
+// [height fraction, width, depth, hip shift], blended smoothly down the body
+const MALE=[[0,1,1,1],[.135,1,1,1],[.175,1.12,1,1],[.205,1.15,.98,1],[.245,1.1,.9,1],[.29,1.06,.94,1],[.34,1.04,1.02,1],[.39,1.01,1.01,.9],[.44,.92,.9,.7],[.49,.9,.88,.6]];
+const MLEG=[[.455,.93],[.57,.94],[.66,1],[1,1]];
+function modelSlices(H=165,shape={}){
+  const k=H/165,w=shape.waist||1,h=shape.hips||1,out=[],male=!!shape.male;
+  for(let i=0;i<=220;i++){const t=i/220,segs=[],T=interp(TORSO,t);
+    if(T&&t<.49){const m=t>.3&&t<.42?w:t>=.42?h:1,[,ma,mb,mz]=male?interp(MALE,t):[0,1,1,1];segs.push({k:'body',x:0,a:T[1]*k*m*ma,b:T[2]*k*m*mb,z:T[3]*k*mz})}
+    const L=interp(LEG,t);if(L&&t>=.455){const m=t<.6?h:1,ml=male?interp(MLEG,t)[1]:1;for(const s of[-1,1])segs.push({k:s<0?'legL':'legR',x:s*L[1]*k,a:L[2]*k*m*ml,b:L[3]*k*m*ml,z:L[4]*k})}
+    const A=interp(ARM,t);if(A){const mA=male?1.15:1,mx=male?1.07:1;for(const s of[-1,1])segs.push({k:s<0?'armL':'armR',x:s*A[1]*k*mx,a:A[2]*k*mA,b:A[3]*k*mA,z:0})}
+    const B=interp(BUN,t);if(B&&shape.bun!==false&&!male)segs.push({k:'bun',x:0,a:B[1]*k,b:B[2]*k,z:B[3]*k});
+    out.push({y:H*(1-t),segs})}
+  return out;
+}
+function modelProfiles(H=165,shape={}){
+  const side=[],front=[],sl=modelSlices(H,shape);
+  for(const s of sl){s.segs=s.segs.filter(g=>g.k!=='bun');const t=1-s.y/H,body=s.segs.find(g=>g.k==='body'),legs=s.segs.filter(g=>g.k.startsWith('leg'));
+    const g=body||legs[0];if(!g)continue;side.push([t,+(g.z+g.b).toFixed(1),+(g.z-g.b).toFixed(1)]);
+    if(body)front.push([t,-body.a,body.a]);else if(legs.length)front.push([t,Math.min(...legs.map(l=>l.x-l.a)),Math.max(...legs.map(l=>l.x+l.a))])}
+  return {side,front};
+}
+
+// ---------- 3D ----------
+const cv=$('three'),stage=$('stage');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.1,50);
+let group=new THREE.Group();scene.add(group);
+let yaw=.35,dist=4.4,cy=.85,auto=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(stage);
+function place(){cam.position.set(Math.sin(yaw)*dist,cy+.1,Math.cos(yaw)*dist);cam.lookAt(0,cy,0)}
+(function loop(){if(auto)yaw+=.004;place();R.render(scene,cam);requestAnimationFrame(loop)})();
+let drag=null;
+stage.addEventListener('pointerdown',e=>{auto=false;drag={x:e.clientX,y:e.clientY};stage.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-drag.x)*.01;cy=Math.min(1.8,Math.max(.2,cy+(e.clientY-drag.y)*.004));drag={x:e.clientX,y:e.clientY}});
+stage.addEventListener('pointerup',()=>drag=null);
+stage.addEventListener('wheel',e=>{e.preventDefault();dist=Math.min(9,Math.max(1.4,dist*(1+e.deltaY*.001)))},{passive:false});
+
+const SEG=32;
+function rayPoly(p,phi){let cx=0,cz=0;for(const q of p){cx+=q[0];cz+=q[1]}cx/=p.length;cz/=p.length;const dx=Math.cos(phi),dz=Math.sin(phi);let best=0;
+  for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],ex=b[0]-a[0],ez=b[1]-a[1],den=dx*ez-dz*ex;if(Math.abs(den)<1e-9)continue;
+    const u=((a[0]-cx)*ez-(a[1]-cz)*ex)/den,v=((a[0]-cx)*dz-(a[1]-cz)*dx)/den;if(u>0&&v>=0&&v<=1)best=Math.max(best,u)}
+  return [cx+dx*best,cz+dz*best]}
+const ringPt=(g,a,grow=0)=>g.poly?rayPoly(g.poly,a).map(v=>v*(1+grow/40)):[g.x+Math.cos(a)*(g.a+grow),g.z+Math.sin(a)*(g.b+grow)];
+function tracksOf(slices){const tracks={};let prev={};
+  for(const s of slices){const cur={};for(const g of s.segs){if(cur[g.k]&&!g.poly&&cur[g.k].a>g.a)continue;cur[g.k]={...g,y:s.y}}
+    for(const k in cur){if(!prev[k])(tracks[k]=tracks[k]||[]).push([]);tracks[k][tracks[k].length-1].push(cur[k])}prev=cur}
+  return tracks}
+function meshOf(run){const pos=[],idx=[];
+  run.forEach((g,j)=>{for(let q=0;q<SEG;q++){const p=ringPt(g,q/SEG*PI2);pos.push(p[0]/100,g.y/100,p[1]/100)}
+    if(j)for(let q=0;q<SEG;q++){const a=(j-1)*SEG+q,b=(j-1)*SEG+(q+1)%SEG,c=j*SEG+q,d=j*SEG+(q+1)%SEG;idx.push(a,c,b,b,c,d)}});
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();return geo}
+function wireOf(run){const pts=[];
+  run.forEach((g,j)=>{if(j%4===0)for(let q=0;q<SEG;q++){const a=ringPt(g,q/SEG*PI2),b=ringPt(g,(q+1)/SEG*PI2);pts.push(a[0]/100,g.y/100,a[1]/100,b[0]/100,g.y/100,b[1]/100)}
+    if(j)for(let q=0;q<SEG;q+=2){const p=run[j-1],a=ringPt(p,q/SEG*PI2),b=ringPt(g,q/SEG*PI2);pts.push(a[0]/100,p.y/100,a[1]/100,b[0]/100,g.y/100,b[1]/100)}});
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));return geo}
+const fillMat=new THREE.MeshBasicMaterial({color:new THREE.Color(T.g2||'#0D2419').offsetHSL(0,0,.03),polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+const wireMat=new THREE.LineBasicMaterial({color:hex(T.rose),transparent:true,opacity:.85});
+function show(slices,H,levels,chipText){
+  scene.remove(group);group=new THREE.Group();scene.add(group);
+  const tracks=tracksOf(slices);
+  for(const k in tracks)for(const run of tracks[k]){if(run.length<3)continue;group.add(new THREE.Mesh(meshOf(run),fillMat));group.add(new THREE.LineSegments(wireOf(run),wireMat))}
+  const body=(tracks.body||[]).flat();
+  for(const yv of levels||[]){if(!body.length)break;const g=body.reduce((a,b)=>Math.abs(b.y-yv)<Math.abs(a.y-yv)?b:a);
+    const pts=[];for(let q=0;q<=72;q++){const p=ringPt(g,q/72*PI2,.8);pts.push(new THREE.Vector3(p[0]/100,g.y/100,p[1]/100))}
+    group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xffffff})))}
+  cy=H/200;dist=H/100*2.5;$('chip').textContent=chipText;
+}
+// a solid, softly lit person for the guide pictures
+const personCache={};
+function personImage(view,w=360,h=640){
+  const key=view+'|'+w;if(personCache[key])return personCache[key];
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDrawingBuffer:true});
+  const sc=new THREE.Scene(),ca=new THREE.PerspectiveCamera(24,w/h,.1,50);
+  sc.add(new THREE.HemisphereLight(0xfff6f0,0x31453a,1.5));const d=new THREE.DirectionalLight(0xffffff,1.7);d.position.set(2,3,4);sc.add(d);
+  const rim=new THREE.DirectionalLight(hex(T.rose),1.1);rim.position.set(-3,2,-3);sc.add(rim);
+  const mat=new THREE.MeshStandardMaterial({color:0xE9D3C6,roughness:.55,metalness:0});
+  const tr=tracksOf(modelSlices(165,FIG));for(const k in tr)for(const run of tr[k])if(run.length>2)sc.add(new THREE.Mesh(meshOf(run),mat));
+  const ang=typeof view==='number'?view:view==='side'?Math.PI/2:view==='back'?Math.PI:view==='three'?.42:0;ca.position.set(Math.sin(ang)*5.6,.86,Math.cos(ang)*5.6);ca.lookAt(0,.83,0);
+  r.render(sc,ca);const url=c.toDataURL('image/png');r.dispose();personCache[key]=url;return url;
+}
+
+// ---------- body finding ----------
+let pose=null,poseReady=null;
+function getPose(){if(poseReady)return poseReady;pose=new Pose({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/'+f});
+  pose.setOptions({modelComplexity:1,enableSegmentation:true,smoothSegmentation:false,minDetectionConfidence:.5,minTrackingConfidence:.5});
+  poseReady=pose.initialize().then(()=>pose);return poseReady}
+async function runPose(img){const p=await getPose();return new Promise((res,rej)=>{p.onResults(res);p.send({image:img}).catch(rej)})}
+async function analyze(canvas){
+  const r=await runPose(canvas);if(!r.poseLandmarks||!r.segmentationMask)throw new Error('nobody');
+  const w=canvas.width,h=canvas.height,m=document.createElement('canvas');m.width=w;m.height=h;const mc=m.getContext('2d');mc.drawImage(r.segmentationMask,0,0,w,h);
+  const d=mc.getImageData(0,0,w,h).data,on=new Uint8Array(w*h);
+  for(let i=0;i<w*h;i++)on[i]=Math.max(d[i*4],d[i*4+3])>127?1:0; // the person is in the mask's red and alpha channels
+  return {w,h,on,lm:r.poseLandmarks.map(l=>({x:l.x*w,y:l.y*h,v:l.visibility}))};
+}
+function runs(s,y){const out=[];if(y<0||y>=s.h)return out;let x0=-1;const row=y*s.w;
+  for(let x=0;x<=s.w;x++){const v=x<s.w&&s.on[row+x];if(v&&x0<0)x0=x;else if(!v&&x0>=0){if(out.length&&x0-out[out.length-1][1]<=2)out[out.length-1][1]=x;else out.push([x0,x]);x0=-1}}
+  return out.filter(r=>r[1]-r[0]>2)}
+function runAt(rs,x,tol){let best=null,bd=1e9;for(const r of rs){const dd=x<r[0]?r[0]-x:x>r[1]?x-r[1]:0;if(dd<bd){bd=dd;best=r}}return bd<=tol?best:null}
+function frame(s){const L=s.lm,mid=(a,b)=>({x:(L[a].x+L[b].x)/2,y:(L[a].y+L[b].y)/2});
+  const hip=mid(23,24),sh=mid(11,12),knee=mid(25,26),ax=(L[27].x+L[28].x)/2;let top=-1,bot=-1;
+  for(let y=0;y<s.h;y++)if(runs(s,y).some(r=>r[1]-r[0]>s.w*.012&&Math.abs((r[0]+r[1])/2-ax)<s.w*.25)){if(top<0)top=y;bot=y}
+  if(top<0)throw new Error('nobody');
+  return {top,bot,hp:bot-top,ax,hip,sh,knee,facing:L[0].x>hip.x?1:-1}}
+const ellipse=(a,b)=>Math.PI*(3*(a+b)-Math.sqrt((3*a+b)*(a+3*b)));
+function clip(poly,nx,nz,c){const out=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],da=nx*a[0]+nz*a[1]-c,db=nx*b[0]+nz*b[1]-c;
+  if(da<=0)out.push(a);if((da<0)!==(db<0)&&da!==db){const u=da/(da-db);out.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u])}}return out}
+const perim=p=>{let s=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=Math.hypot(b[0]-a[0],b[1]-a[1])}return s};
+
+async function computeScan(shots,H,onStep){
+  const n=shots.length,views=[];
+  for(let k=0;k<n;k++){const S=await analyze(shots[k]),f=frame(S);views.push({S,f,s:H/f.hp,ax:f.ax,th:k/n*PI2});onStep(k+1,n)}
+  const v0=views[0],vS=views[n===2?1:n/4],F=v0.S,fF=v0.f;
+  const yAt=(v,t)=>Math.round(v.f.top+t*v.f.hp),tOf=y=>(y-fF.top)/fF.hp;
+  const shT=tOf(fF.sh.y),hipT=tOf(fF.hip.y),kneeT=tOf(fF.knee.y),T=hipT-shT;
+  let crT=hipT+.08;for(let t=hipT;t<hipT+.25;t+=.002){if(!F.on[yAt(v0,t)*F.w+Math.round(v0.ax)]){crT=t;break}}
+  const runOf=(v,t,tol=.03)=>runAt(runs(v.S,yAt(v,t)),v.ax,v.S.w*tol);
+  const width=(v,t)=>{const r=runOf(v,t);return r?(r[1]-r[0])*v.s:0};
+  const hull=t=>{let poly=[[-150,-150],[150,-150],[150,150],[-150,150]];
+    for(const v of views){const r=runOf(v,t);if(!r)return null;const a=(r[0]-v.ax)*v.s,b=(r[1]-v.ax)*v.s,ux=Math.cos(v.th),uz=Math.sin(v.th);
+      poly=clip(poly,ux,uz,b);poly=clip(poly,-ux,-uz,-a);if(poly.length<3)return null}return poly};
+  const circ=t=>{if(n===2){const w=width(v0,t),d=width(vS,t);return w&&d?ellipse(w/2,d/2):0}const p=hull(t);return p?perim(p):0};
+  const pick=(a,b,big,fn=circ)=>{let best=null;for(let t=a;t<=b;t+=.003){const c=fn(t);if(!c)continue;if(!best||(big?c>best.c:c<best.c))best={t,c}}return best||{t:(a+b)/2,c:0}};
+  const chestT=n===2?pick(shT+.12*T,shT+.38*T,true,t=>width(vS,t)).t:pick(shT+.12*T,shT+.38*T,true).t;
+  const waist=pick(shT+.45*T,hipT-.05*T,false),hips=pick(hipT-.08*T,Math.min(crT,hipT+.3*T),true);
+  const thT=crT+.08*(kneeT-crT),lr=runs(F,yAt(v0,thT)).filter(r=>(r[0]+r[1])/2<v0.ax),thR=lr.length?lr.reduce((a,b)=>b[1]-b[0]>a[1]-a[0]?b:a):null,sd=width(vS,thT);
+  const m={chest:circ(chestT),waist:waist.c,hips:hips.c,thigh:thR?ellipse((thR[1]-thR[0])*v0.s/2,Math.min(sd||1e9,(thR[1]-thR[0])*v0.s*1.15)/2):0};
+  // 3D slices
+  const slices=[];
+  for(let i=0;i<=180;i++){const t=i/180,segs=[],ss=runOf(vS,t,.06);if(!ss)continue;
+    const dep=(ss[1]-ss[0])*vS.s,zc=((ss[0]+ss[1])/2-vS.ax)*vS.s*vS.f.facing;
+    for(const r of runs(F,yAt(v0,t))){const mx=((r[0]+r[1])/2-v0.ax)*v0.s,a=(r[1]-r[0])*v0.s/2,isBody=r[0]<=v0.ax&&r[1]>=v0.ax;
+      if(t<crT){if(isBody){const p=n>2?hull(t):null;segs.push(p?{k:'body',poly:p}:{k:'body',x:mx,a,b:dep/2,z:zc})}else if(t>shT-.02)segs.push({k:mx<0?'armL':'armR',x:mx,a,b:a*.9,z:0})}
+      else segs.push({k:mx<0?'legL':'legR',x:mx,a,b:Math.min(dep/2,a*1.25),z:zc})}
+    slices.push({y:H*(1-t),segs})}
+  // outlines for comparing
+  const side=[],front=[];
+  for(let i=0;i<=150;i++){const t=i/150,r=runOf(vS,t,.06);if(r){const a=(r[0]-vS.ax)*vS.s,b=(r[1]-vS.ax)*vS.s;side.push(vS.f.facing>0?[t,+b.toFixed(1),+a.toFixed(1)]:[t,+(-a).toFixed(1),+(-b).toFixed(1)])}
+    const rs=runs(F,yAt(v0,t)).filter(q=>Math.abs((q[0]+q[1])/2-v0.ax)*v0.s<(t<crT?14:30));const body=t<crT?runOf(v0,t):null;
+    const L=body?[body]:rs;if(L.length)front.push([t,+((Math.min(...L.map(q=>q[0]))-v0.ax)*v0.s).toFixed(1),+((Math.max(...L.map(q=>q[1]))-v0.ax)*v0.s).toFixed(1)])}
+  return {m,slices,levels:[chestT,waist.t,hips.t].map(t=>H*(1-t)),side,front};
+}
+
+// ---------- showing results ----------
+const fmt=cm=>cm?(cm/CM_IN).toFixed(1)+'″':'–';
+const whr=m=>m.waist&&m.hips?(m.waist/m.hips).toFixed(2):'–';
+function showStats(m){for(const k of['chest','waist','hips','thigh'])$('m-'+k).textContent=fmt(m[k]);$('m-whr').textContent=whr(m)}
+const hist=()=>store.get('es-bodyscan-scans',[]);
+
+// ---------- compare ----------
+let view='side';
+const SAMPLE=[{id:'sB',d:'Sample, latest',n:12,H:MODEL_H,sample:true,shape:{waist:.97,hips:1.03,male:MEN}},{id:'sA',d:'Sample, first',n:12,H:MODEL_H,sample:true,shape:{waist:1.04,hips:1.0,male:MEN}}]; // newest first, like saved scans
+for(const s of SAMPLE){Object.assign(s,modelProfiles(s.H,s.shape));const a=s.shape,g=s.H/165;s.m=MEN?{chest:104,waist:ellipse(14.2*a.waist*g,11.2*a.waist*g),hips:ellipse(16.2*a.hips*g,11.4*a.hips*g),thigh:ellipse(8.4*a.hips*g,9.6*a.hips*g)}:{chest:96,waist:ellipse(12.7*a.waist,10.1*a.waist),hips:ellipse(17.5*a.hips,12.2*a.hips),thigh:ellipse(8.6*a.hips,10.4*a.hips)}}
+function scansForCompare(){const h=hist();return h.length>=2?h:SAMPLE}
+function fillSelects(){const list=scansForCompare(),opts=list.map((s,i)=>`<option value="${i}">${esc(s.d)}${s.n?' · '+s.n+' angles':''}</option>`).join('');
+  $('selA').innerHTML=opts;$('selB').innerHTML=opts;$('selA').value=list.length-1;$('selB').value=0;$('cmpnote').hidden=list!==SAMPLE;drawCompare()}
+const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function outlinePath(s,key,sx,ox,sy){const pts=s[key];if(!pts||!pts.length)return'';const H=s.H;
+  const fwd=pts.map(p=>`${(ox+p[2]*sx).toFixed(1)},${(p[0]*H*sy).toFixed(1)}`),back=pts.slice().reverse().map(p=>`${(ox+p[1]*sx).toFixed(1)},${(p[0]*H*sy).toFixed(1)}`);
+  return 'M'+fwd.join('L')+'L'+back.join('L')+'Z'}
+function drawCompare(){
+  const list=scansForCompare(),A=list[$('selA').value]||list[0],B=list[$('selB').value]||list[list.length-1];
+  const H=Math.max(A.H,B.H),sy=380/H,sx=sy,ox=150,top=10;
+  $('outl').innerHTML=`<defs><filter id="glow" x="-20%" y="-5%" width="140%" height="110%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <g transform="translate(0,${top})" fill="none" stroke-width="2.2" stroke-linejoin="round" filter="url(#glow)">
+  <path d="${outlinePath(A,view,sx,ox,sy)}" stroke="#F3EAE4" stroke-opacity=".9"/>
+  <path d="${outlinePath(B,view,sx,ox,sy)}" stroke="${T.rose||'#E7A88F'}"/></g>`;
+  $('lgA').textContent=A.d;$('lgB').textContent=B.d;
+  const ra=whr(A.m),rb=whr(B.m);$('rA').textContent=ra;$('rB').textContent=rb;
+  const dr=ra!=='–'&&rb!=='–'?(rb-ra):null;$('rD').textContent=dr==null?'':(dr>0?'↑ ':dr<0?'↓ ':'')+Math.abs(dr).toFixed(2);
+  $('chg').innerHTML=['chest','waist','hips','thigh'].map(k=>{const a=A.m[k],b=B.m[k],d=a&&b?(b-a)/CM_IN:null;
+    return `<tr><td>${k[0].toUpperCase()+k.slice(1)}</td><td>${fmt(a)}</td><td>${fmt(b)}</td><td class="delta">${d==null?'–':(d>0?'+':'')+d.toFixed(1)+'″'}</td></tr>`}).join('');
+}
+for(const b of document.querySelectorAll('.seg button'))b.addEventListener('click',()=>{view=b.dataset.v;for(const o of document.querySelectorAll('.seg button'))o.classList.toggle('on',o===b);drawCompare()});
+$('selA').addEventListener('change',drawCompare);$('selB').addEventListener('change',drawCompare);
+
+// ---------- scan flow ----------
+let N=12,shots=[],running=false,stream=null;
+const GUIDE=['g1','g2','g3','gp','g4','g5','g6'];let cur='g1';
+const flowStep=s=>{cur=s;for(const id of[...GUIDE,'f3','fr','f4'])$(id).hidden=id!==s;const gi=GUIDE.indexOf(s);
+  $('ftitle').textContent=gi>=0?'New scan':s==='f3'?'Scan in progress':s==='fr'?'Check your photos':'Building your scan';
+  $('stepbar').style.width=gi>=0?((gi+1)/GUIDE.length*100)+'%':'100%';$('back').style.visibility=gi>0?'visible':'hidden';
+  if(gi>=0)$(s).querySelector('.step').textContent=`Step ${gi+1} of ${GUIDE.length}`;$('flow').scrollTop=0};
+for(const b of document.querySelectorAll('[data-next]'))b.addEventListener('click',()=>{if(cur==='g2')store.set('es-bodyscan',{ft:$('ft').value,inch:$('inch').value});flowStep(GUIDE[GUIDE.indexOf(cur)+1])});
+$('back').addEventListener('click',()=>{const gi=GUIDE.indexOf(cur);if(gi>0)flowStep(GUIDE[gi-1])});
+$('testsnd').addEventListener('click',()=>{beep();setTimeout(()=>speak('Can you hear me? Great.'),300)});
+function dial(){const n=N,ticks=[];for(let k=0;k<12;k++){const a=Math.PI/2+k/12*PI2,x=140+Math.cos(a)*120,y=30+Math.sin(a)*26,lab=(k%(12/n)===0)?`<text x="${140+Math.cos(a)*134}" y="${34+Math.sin(a)*32}" fill="${k===0?(T.rose||'#E7A88F'):(T.mute||'#B9C4BB')}" font-size="12" text-anchor="middle" font-family="Montserrat">${k/(12/n)+1}</text>`:'';ticks.push(`<line x1="${x}" y1="${y}" x2="${140+Math.cos(a)*112}" y2="${30+Math.sin(a)*23}" stroke="#B9C4BB" stroke-width="1.5"/>${lab}`)}
+  $('dialsvg').innerHTML=`<ellipse cx="140" cy="30" rx="120" ry="26" fill="rgba(251,245,242,.06)" stroke="rgba(251,245,242,.25)"/>${ticks.join('')}`;
+  $('modehint').textContent=n===2?'Two photos: facing the phone, then turned to your right.':n===4?'You\'ll make a quarter turn to your right 4 times.':'You\'ll turn a little to your right 12 times, like the hours on a clock.'}
+for(const b of document.querySelectorAll('.mode'))b.addEventListener('click',()=>{N=+b.dataset.n;for(const o of document.querySelectorAll('.mode')){o.classList.toggle('on',o===b);o.setAttribute('aria-checked',o===b)}dial()});
+$('newscan').addEventListener('click',()=>{$('flow').hidden=false;flowStep('g1');dial();getPose().catch(()=>{})});
+$('close').addEventListener('click',stopAll);
+// phone angle: upright is beta ≈ 90°
+let angleOn=false;
+function onTilt(e){if(e.beta==null)return;const tilt=Math.round(Math.abs(90-Math.abs(e.beta)));$('deg').textContent=tilt+'°';const ok=tilt<=5;$('angle').classList.toggle('ok',ok);$('ph').style.transform=`rotateX(${Math.min(80,tilt)}deg)`;$('degtxt').textContent=ok?'Straight up. Good.':'Stand the phone straighter until this turns green.'}
+$('chkangle').addEventListener('click',async()=>{try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted')throw 0}
+  if(!angleOn){addEventListener('deviceorientation',onTilt);angleOn=true}$('degtxt').textContent='Stand the phone up the way you will use it.'}catch(e){$('degtxt').textContent='This phone didn\'t share its angle. Just make sure it stands straight up.'}});
+let muted=false,lastSaid='',lastAt=0;
+const say=t=>{$('say').textContent=t};
+const speak=(t,force=true)=>{if(cur==='f3')say(t);const now=performance.now();if(!force&&t===lastSaid&&now-lastAt<8000)return;lastSaid=t;lastAt=now;
+  if(muted)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1;speechSynthesis.speak(u)}catch(e){}};
+$('mute').addEventListener('click',()=>{muted=!muted;$('mute').textContent=muted?'Turn voice on':'Mute voice';$('mute').setAttribute('aria-pressed',muted);if(muted)try{speechSynthesis.cancel()}catch(e){}});
+let actx=null;const tone=(f,d,v=.25)=>{try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.value=v;o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}};
+const beep=()=>tone(880,.18),tick=()=>tone(520,.06,.15);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function grab(maxH=960){const v=$('vid'),s=Math.min(1,maxH/v.videoHeight),c=document.createElement('canvas');c.width=Math.round(v.videoWidth*s);c.height=Math.round(v.videoHeight*s);c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c}
+function dotsUI(){$('dots').innerHTML=[...Array(N).keys()].map(k=>`<i class="${k<shots.length?'on':''}"></i>`).join('');$('redo').disabled=!shots.length}
+
+// Which way to face, seen from above: the phone at the bottom, you in the middle
+function tdial(k){const ticks=[...Array(N).keys()].map(j=>{const a=j/N*PI2,x=40-Math.sin(a)*30,y=40+Math.cos(a)*30;return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${j===k?4.2:2.6}" fill="${j<shots.length?'var(--ok)':j===k?'var(--rose)':'rgba(255,255,255,.35)'}"/>`}).join('');
+  $('tdial').innerHTML=`<circle cx="40" cy="40" r="30" fill="none" stroke="rgba(255,255,255,.18)"/>${ticks}<rect x="33" y="74" width="14" height="5" rx="2" fill="#fff"/><g transform="rotate(${(k/N*360).toFixed(1)} 40 40)"><circle cx="40" cy="40" r="9" fill="var(--rose)"/><path d="M34 44 L40 56 L46 44Z" fill="var(--rose)"/></g>`;
+  $('tdial').setAttribute('aria-label',k===0?'Face the phone':`Turned ${Math.round(k/N*360)} degrees to your right`)}
+const ghostFor=k=>{try{return personImage(-k/N*PI2)}catch(e){return ''}};
+
+// What to say for each turn
+function turnText(k){
+  if(N===2)return 'Turn to your right, so your side faces the phone.';
+  if(N===4)return ['','Make a quarter turn to your right, so your side faces the phone.','Another quarter turn to your right. Your back faces the phone now.','One more quarter turn to your right. Your other side faces the phone.'][k];
+  const mark={3:' Your side should face the phone now.',6:' Your back faces the phone now.',9:' Your other side faces the phone now.'}[k]||'';
+  return 'Turn a little to your right, about one hour on a clock.'+mark}
+
+// Coaching from where the camera sees you. Returns what to fix, or '' when it's good.
+function coach(L){
+  if(!L)return 'I can\'t see you yet. Stand in the middle of the frame, about eight feet back.';
+  const top=L[0].y,feet=Math.max(L[27].y,L[28].y);
+  if(top<.03)return 'Step back a little. Your head is cut off.';
+  if(feet>.96||Math.min(L[27].visibility,L[28].visibility)<.45)return 'Step back a little so I can see your feet.';
+  if(feet-top<.5)return 'Come a step closer to the phone.';
+  const cx=[11,12,23,24].reduce((t,i)=>t+L[i].x,0)/4;
+  if(cx<.36)return 'Move a little to your left.';
+  if(cx>.64)return 'Move a little to your right.';
+  const xs=[11,12,15,16,23,24].map(i=>L[i].x);if(Math.min(...xs)<.02||Math.max(...xs)>.98)return 'Move toward the middle of the frame.';
+  const sh=Math.abs(L[11].x-L[12].x);
+  if(sh>.07&&Math.min(Math.abs(L[15].x-L[23].x),Math.abs(L[16].x-L[24].x))<sh*.38)return 'ARMS';
+  return ''}
+const ARMS='Lift your arms a little away from your sides.';
+
+// Waits until you're in place and holding still. Speaks only what needs fixing.
+async function coachUntilReady(g){let since=0,armsSince=0,firstBad=performance.now();
+  while(running&&g===gen){let L=null;try{L=(await runPose($('vid'))).poseLandmarks}catch(e){}
+    let msg=coach(L);const now=performance.now();
+    if(msg==='ARMS'){if(!armsSince)armsSince=now;msg=now-armsSince>6000?'':ARMS}else armsSince=0;
+    const ok=!msg;$('cam').classList.toggle('ok',ok);$('camtip').classList.toggle('ok',ok);$('tiptxt').textContent=ok?'Good. Hold that.':msg;
+    if(ok){if(!since)since=now;if(now-since>=700)return true}
+    else{since=0;if(now-firstBad>1800)speak(msg,false)}
+    await wait(120)}
+  return false}
+
+// "Hold still": a ring fills over 2 seconds, with a soft tick each second
+async function holdStill(g){speak('Hold still.');const C=2*Math.PI*80;
+  for(let i=0;i<=20&&running&&g===gen;i++){const f=i/20;$('hold').innerHTML=`<circle cx="100" cy="100" r="80" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="10"/><circle cx="100" cy="100" r="80" fill="none" stroke="var(--ok)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}" transform="rotate(-90 100 100)"/>`;if(i%10===0&&i<20)tick();await wait(100)}
+  $('hold').innerHTML='';return running&&g===gen}
+
+let gen=0;
+async function capture(){
+  running=true;flowStep('f3');dotsUI();$('tiptxt').textContent='Getting the camera ready…';await getPose();
+  const fresh=!shots.length;let turn=!fresh;
+  speak(fresh?'Stand the phone up and walk back about eight feet. Face the phone, feet hip-width apart, arms a little out.':`Let's pick up at photo ${shots.length+1}. Stand where you were for it.`);
+  await wait(fresh?5500:3500);
+  while(running&&shots.length<N){
+    const k=shots.length,g=gen;
+    $('pos').textContent=`Photo ${k+1} of ${N}`;tdial(k);$('ghost').src=ghostFor(k);
+    if(turn){const tt=turnText(k);$('cam').classList.remove('ok');$('camtip').classList.remove('ok');$('tiptxt').textContent=tt;speak(tt);await wait(N===12?2600:3400)}
+    turn=true;
+    if(!await coachUntilReady(g)){if(g!==gen){turn=false;continue}return}
+    if(!await holdStill(g)){if(g!==gen){turn=false;continue}return}
+    beep();$('flash').classList.add('on');setTimeout(()=>$('flash').classList.remove('on'),60);
+    shots.push(grab());dotsUI();
+    const left=N-shots.length;
+    if(left&&shots.length===N/2&&N>=4){speak('Halfway there. Nice work.');await wait(1600)}
+    else if(left===1&&N>2){speak('Got it. One more.');await wait(1400)}
+    else if(left){speak('Got it.');await wait(900)}
+  }
+  if(!running)return;
+  speak('All done. Come take a look at your photos.');stopCam();running=false;review()}
+
+$('redo').addEventListener('click',()=>{if(!shots.length)return;gen++;shots.pop();dotsUI();speak(`Okay, let's redo photo ${shots.length+1}. Turn back to where you were for it.`)});
+
+// Look over the photos before building
+function review(){flowStep('fr');
+  $('thumbs').innerHTML=shots.map((c,i)=>`<button data-i="${i}" aria-label="Retake from photo ${i+1}"><img alt="" src="${c.toDataURL('image/jpeg',.6)}"><span>${i+1}</span></button>`).join('');
+  for(const b of $('thumbs').querySelectorAll('button'))b.addEventListener('click',()=>{shots.length=+b.dataset.i;openCam()})}
+$('build').addEventListener('click',()=>process());
+$('restart').addEventListener('click',()=>{shots=[];openCam()});
+
+async function openCam(){
+  try{actx=actx||new AudioContext();await actx.resume()}catch(e){}
+  try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',height:{ideal:1280}},audio:false});$('vid').srcObject=stream;await $('vid').play()}
+  catch(e){flowStep('g6');$('readytxt').textContent='The camera didn\'t open. Allow camera access for this app in Settings, or upload photos instead.';return}
+  gen++;capture()}
+$('start').addEventListener('click',()=>{shots=[];openCam()});
+$('fm').addEventListener('change',async()=>{const fs=[...$('fm').files].sort((a,b)=>a.lastModified-b.lastModified||a.name.localeCompare(b.name));
+  if(![2,4,12].includes(fs.length)){$('degtxt').textContent='Choose 2, 4 or 12 photos, in the order you turned.';return}
+  shots=[];for(const f of fs){const img=new Image(),u=URL.createObjectURL(f);img.src=u;await img.decode();const s=Math.min(1,960/img.naturalHeight),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);shots.push(c)}
+  N=fs.length;process()});
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+function stopAll(){running=false;gen++;stopCam();try{speechSynthesis.cancel()}catch(e){}$('flow').hidden=true}
+async function process(){
+  flowStep('f4');running=false;const H=heightCm();$('pbar').style.width='5%';
+  let res;try{res=await computeScan(shots,H,(k,n)=>{$('pmsg').textContent=`Finding you in photo ${k} of ${n}…`;$('pbar').style.width=(5+90*k/n)+'%'})}
+  catch(e){$('pmsg').textContent=e.message==='nobody'?'Couldn\'t find a whole person in one of the photos. Try again with your head and feet in the frame.':'Something went wrong: '+e.message;return}
+  $('pbar').style.width='100%';
+  const rec={id:Date.now().toString(36),d:new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}),n:shots.length,H:Math.round(H),m:Object.fromEntries(Object.entries(res.m).map(([k,v])=>[k,+v.toFixed(1)])),side:res.side,front:res.front};
+  const h=hist();h.unshift(rec);store.set('es-bodyscan-scans',h.slice(0,24));
+  show(res.slices,H,res.levels,'Your scan · '+rec.d);showStats(res.m);window.__M=res.m;$('copy').disabled=false;
+  $('status').textContent=`Built from ${shots.length} photos. Check against a tape measure while we tune it.`;
+  fillSelects();setTimeout(()=>{$('flow').hidden=true},700);
+}
+$('copy').addEventListener('click',async()=>{const M=window.__M;if(!M)return;const t=['chest','waist','hips','thigh'].map(k=>`${k[0].toUpperCase()+k.slice(1)}: ${(M[k]/CM_IN).toFixed(1)} in`).join('\n')+`\nWaist-to-hip: ${whr(M)}`;
+  try{await navigator.clipboard.writeText(t);$('status').textContent='Measurements copied.'}catch(e){$('status').textContent=t}});
+
+// ---------- start ----------
+size();
+const last=hist()[0];
+if(last&&last.side){show(modelSlices(last.H,FIG),last.H,null,'Sample');showStats(last.m);$('chip').textContent='Sample shape · your last numbers'}
+else show(modelSlices(MODEL_H,FIG),MODEL_H,null,'Sample');
+try{$('person').src=personImage('three');$('ghost').src=personImage('front');$('poseimg').src=personImage('front');$('sceneP').setAttribute('href',personImage('side'))}catch(e){}
+fillSelects();dial();
+}
+</script>
+</body>
+</html>
