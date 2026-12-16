@@ -13,7 +13,7 @@ const ITEMS = [
   { name: 'Crewneck sweatshirt', note: 'For cool mornings and long walks', tone: 'olive' },
   { name: 'Water bottle', note: 'Keeps your water cold all day', tone: 'sage' },
   { name: 'Prayer journal', note: 'Room for requests and answers', tone: 'rose' },
-  { name: 'Gym tote', note: 'Fits shoes, a towel and your Bible', tone: 'gold' },
+  { name: 'Gym tote', menName: 'Gym duffel', note: 'Fits shoes, a towel and your Bible', tone: 'gold' },
   { name: 'Resistance bands', note: 'For workouts at home', tone: 'ink' },
 ];
 
@@ -72,7 +72,7 @@ export default function Shop() {
                 <BrandMark kind="small" size={40} color="#fff" />
                 <span style={{ position: 'absolute', top: 10, left: 10, padding: '4px 10px', borderRadius: 999, background: 'rgba(0,0,0,0.28)', color: '#fff', fontFamily: FONTS.body, fontSize: 11, fontWeight: 700 }}>Soon</span>
               </div>
-              <div style={{ fontFamily: FONTS.body, fontSize: 14, fontWeight: 600, color: COLORS.ink, marginTop: 8 }}>{it.name}</div>
+              <div style={{ fontFamily: FONTS.body, fontSize: 14, fontWeight: 600, color: COLORS.ink, marginTop: 8 }}>{(edition?.id === 'men' && it.menName) || it.name}</div>
               <div style={{ fontFamily: FONTS.body, fontSize: 12, color: COLORS.mute, marginTop: 2, lineHeight: 1.4 }}>{it.note}</div>
             </div>
           ))}

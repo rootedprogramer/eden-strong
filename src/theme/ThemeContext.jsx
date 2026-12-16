@@ -30,6 +30,9 @@ export function ThemeProvider({ initialPath, children }) {
     initialPath && PATHS[initialPath] ? initialPath : SITE_BRAND || DEFAULT_PATH
   );
 
+  // Read by the shared garden screens (src/components/Garden.jsx) as they draw
+  if (typeof document !== 'undefined') document.documentElement.dataset.brand = path;
+
   useEffect(() => {
     applyCssVars(getTokens(path));
   }, [path]);

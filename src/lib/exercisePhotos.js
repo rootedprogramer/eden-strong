@@ -1,4 +1,7 @@
-// Photos of Lex doing each move, kept in /public/exercises/.
+import { currentBrand } from '../components/Garden';
+
+// Photos of Lex doing each move, kept in /public/exercises/. They're Eden
+// Strong only: Fidoryn and Everlasting Love keep their usual thumbnails.
 // An exercise uses the first photo whose pattern matches its name, unless the
 // exercise_media table already gives it a thumbnail. Add more lines here as new
 // photos come in.
@@ -25,7 +28,7 @@ export function photoFor(name) {
 
 // Keeps any thumbnail or video from the database, and fills in a photo when there is none.
 export function withPhoto(name, media) {
-  if (media?.thumbnail_url) return media;
+  if (media?.thumbnail_url || currentBrand() !== 'women') return media || null;
   const photo = photoFor(name);
   if (!photo) return media || null;
   return { ...(media || {}), thumbnail_url: photo };

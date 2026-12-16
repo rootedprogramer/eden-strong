@@ -11,10 +11,10 @@ insert into daily_devotions (day_number, scripture_ref, scripture_text, reflecti
  'Where in your life right now do you need to remember God as your refuge, not just your reward for effort?',
  null),
 
-(2, 'Proverbs 31:25',
- 'Strength and honour are her clothing; and she shall rejoice in time to come.',
- 'Strength here isn''t a body type or a personal record — it''s something worn, like clothing, chosen and put on daily. And notice what it''s paired with: honour, and a kind of settled joy about the future. That''s the whole picture Eden Strong is built around. Not strength for its own sake, but strength that lets you stand steady, with dignity, unafraid of what''s ahead.',
- 'What would it look like to "put on" strength today the way you put on clothing — deliberately, before you need it?',
+(2, 'Psalm 18:32',
+ 'It is God that girdeth me with strength, and maketh my way perfect.',
+ 'Strength here isn''t a body type or a personal record. It''s something God straps on you, like a belt, before the day asks anything of you. And notice what comes with it: a way made sure. Not strength for its own sake, but strength that lets you walk steady and unafraid into what''s ahead.',
+ 'What would it look like to let God "gird" you with strength today, before you need it?',
  null),
 
 (3, 'Isaiah 40:31',

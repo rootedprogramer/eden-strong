@@ -1,21 +1,91 @@
 // Learn: short, practical lessons to scroll instead of social media.
 // Each card is one small thing someone can learn in a minute and try today.
 // Add cards here; each needs an id, a hobby id from HOBBIES, a title, a body,
-// and optional steps and tryIt.
+// and optional steps and tryIt. A hobby or card with `for` shows only in those
+// brands ('women', 'men', 'together'); without it, it shows everywhere.
 
 export const HOBBIES = [
-  { id: 'bread', title: 'Sourdough and baking', tone: 'gold' },
-  { id: 'garden', title: 'Gardening', tone: 'olive' },
-  { id: 'paint', title: 'Watercolor', tone: 'rose' },
-  { id: 'crochet', title: 'Crochet', tone: 'sage' },
-  { id: 'journal', title: 'Journaling and lettering', tone: 'ink' },
-  { id: 'photo', title: 'Phone photography', tone: 'olive' },
-  { id: 'home', title: 'Home and organizing', tone: 'sage' },
-  { id: 'herbs', title: 'Herbs and tea', tone: 'gold' },
   { id: 'word', title: 'Scripture memory', tone: 'rose' },
+  { id: 'grill', title: 'Grilling and smoking', tone: 'gold', for: ['men', 'together'] },
+  { id: 'wood', title: 'Woodworking', tone: 'olive', for: ['men', 'together'] },
+  { id: 'fish', title: 'Fishing', tone: 'sage', for: ['men', 'together'] },
+  { id: 'car', title: 'Car care', tone: 'ink', for: ['men', 'together'] },
+  { id: 'fix', title: 'Home repair', tone: 'rose', for: ['men', 'together'] },
+  { id: 'bread', title: 'Sourdough and baking', tone: 'gold', for: ['women', 'together'] },
+  { id: 'garden', title: 'Gardening', tone: 'olive' },
+  { id: 'paint', title: 'Watercolor', tone: 'rose', for: ['women', 'together'] },
+  { id: 'crochet', title: 'Crochet', tone: 'sage', for: ['women'] },
+  { id: 'journal', title: 'Journaling and lettering', menTitle: 'Journaling', tone: 'ink' },
+  { id: 'photo', title: 'Phone photography', tone: 'olive' },
+  { id: 'home', title: 'Home and organizing', tone: 'sage', for: ['women', 'together'] },
+  { id: 'herbs', title: 'Herbs and tea', tone: 'gold', for: ['women', 'together'] },
 ];
 
 export const CARDS = [
+  // Grilling and smoking
+  { id: 'grill-1', hobby: 'grill', title: 'Build a two-zone fire',
+    body: 'Put all the coals on one side of the grill, or light the burners on only one side. Sear over the hot side, then slide the meat to the cool side and close the lid to finish without burning it.',
+    steps: ['Pile lit coals on one half of the grate, or light one side of a gas grill.', 'Let the grill heat with the lid closed for 10 to 15 minutes.', 'Sear the meat on the hot side for a few minutes per side.', 'Move it to the cool side, close the lid, and cook to temperature.'] },
+  { id: 'grill-2', hobby: 'grill', title: 'Cook to temperature, not time',
+    body: 'An instant-read thermometer takes the guessing out of grilling. USDA safe minimums: chicken 165°F, ground beef 160°F, and pork chops or steaks 145°F followed by a 3-minute rest.',
+    tryIt: 'Check the thickest part of the meat, not touching the bone.' },
+  { id: 'grill-3', hobby: 'grill', title: 'Let it rest',
+    body: 'Give steaks, chops and roasts 5 to 10 minutes on a board before you cut. The juices settle back into the meat instead of running out onto the plate.' },
+  { id: 'grill-4', hobby: 'grill', title: 'Low and slow for a pork shoulder',
+    body: 'Smoke a pork shoulder at 225 to 250°F and plan on about 1.5 to 2 hours per pound. It is ready to pull around 195 to 203°F, when a probe slides in like it\'s going into soft butter.',
+    tryIt: 'Wrap it in foil or butcher paper and rest it for an hour before pulling.' },
+  { id: 'grill-5', hobby: 'grill', title: 'Clean the grates while they\'re hot',
+    body: 'Preheat the grill, then brush the grates. Stuck-on bits come off far easier hot, and clean grates give you better sear marks and less sticking.' },
+
+  // Woodworking
+  { id: 'wood-1', hobby: 'wood', title: 'Cut on the waste side of the line',
+    body: 'A saw blade removes about an eighth of an inch of wood. Cut right on your line and the board comes out short. Keep the blade on the side of the line you\'re throwing away.',
+    tryIt: 'Mark an X on the waste side of every cut so you never mix them up.' },
+  { id: 'wood-2', hobby: 'wood', title: 'A starter tool kit',
+    body: 'You can build a lot with a tape measure, a speed square, a cordless drill, a circular saw or handsaw, a couple of clamps, and safety glasses and hearing protection. Buy more tools when a project asks for them.' },
+  { id: 'wood-3', hobby: 'wood', title: 'Drill a pilot hole first',
+    body: 'Screws near the end of a board often split it. Drill a pilot hole about the size of the screw\'s solid center first, and the screw goes in straight without cracking the wood.' },
+  { id: 'wood-4', hobby: 'wood', title: 'Sand through the grits',
+    body: 'Start rough and work finer: 80, then 120, then 180 or 220. Sand with the grain, and don\'t skip more than one grit, or the scratches from the coarse paper will show through the finish.' },
+  { id: 'wood-5', hobby: 'wood', title: 'Glue and clamp',
+    body: 'A good wood glue joint is stronger than the wood around it. Spread a thin, even coat, clamp it snug but not crushing, and wipe off the squeeze-out with a damp rag. Leave it clamped about 30 minutes and let it cure a full day.' },
+
+  // Fishing
+  { id: 'fish-1', hobby: 'fish', title: 'Get your license first',
+    body: 'Most adults need a fishing license, even at a public pond. In Alabama it takes a few minutes to buy online from Outdoor Alabama, and the money goes back into the lakes and rivers.' },
+  { id: 'fish-2', hobby: 'fish', title: 'Learn one knot: the improved clinch',
+    body: 'This knot ties your line to a hook or lure and holds in almost any situation. Wet it before you pull it tight so the line doesn\'t weaken from the heat.',
+    steps: ['Pass the line through the eye of the hook.', 'Wrap the loose end around the line 5 to 7 times.', 'Push the end through the small loop by the eye.', 'Then pass it through the big loop you just made.', 'Wet it, pull it snug, and trim the tag end.'] },
+  { id: 'fish-3', hobby: 'fish', title: 'Start simple',
+    body: 'A spinning rod and reel combo with 6 to 8 pound line will catch most pond fish. A worm under a bobber near cover is still one of the best ways to catch bream and catfish.' },
+  { id: 'fish-4', hobby: 'fish', title: 'Fish early and late',
+    body: 'Fish feed most at dawn and dusk, when the water is cooler and the light is low. On hot afternoons, look for shade: docks, fallen trees and deeper water.',
+    tryIt: 'Plan one trip for the first hour after sunrise this week.' },
+
+  // Car care
+  { id: 'car-1', hobby: 'car', title: 'Check your oil',
+    body: 'Park on level ground and let the engine sit a few minutes. Pull the dipstick, wipe it, push it all the way back in, and pull it again. The oil should sit between the two marks.',
+    tryIt: 'Check it next time you fill up with gas.' },
+  { id: 'car-2', hobby: 'car', title: 'The right tire pressure is on your door',
+    body: 'The number on the tire\'s sidewall is its maximum, not what it should be. The right pressure is on a sticker inside the driver\'s door frame. Check the tires cold, before you\'ve driven far.' },
+  { id: 'car-3', hobby: 'car', title: 'The penny tread test',
+    body: 'Put a penny into the tread with Lincoln\'s head upside down. If you can see the top of his head, the tread is worn to about 2/32 of an inch and it\'s time for new tires.' },
+  { id: 'car-4', hobby: 'car', title: 'Jump-start in the right order',
+    body: 'The order of the cables matters, so a spark doesn\'t happen near the battery.',
+    steps: ['Red to the dead battery\'s positive (+).', 'Red to the good battery\'s positive (+).', 'Black to the good battery\'s negative (−).', 'Black to bare, unpainted metal on the dead car, away from the battery.', 'Start the good car, wait a few minutes, then start the dead one.'] },
+
+  // Home repair
+  { id: 'fix-1', hobby: 'fix', title: 'Find a stud without a stud finder',
+    body: 'Wall studs are usually 16 inches apart. Outlets and switches are mounted to the side of one, and a strong magnet will stick to the drywall screws running up a stud.',
+    tryIt: 'Slide a magnet slowly across a wall until it grabs a screw.' },
+  { id: 'fix-2', hobby: 'fix', title: 'Fix a running toilet',
+    body: 'A toilet that keeps running usually has a worn flapper, the rubber seal at the bottom of the tank. Turn off the valve behind the toilet, flush to empty it, and swap in a new flapper. It costs a few dollars.' },
+  { id: 'fix-3', hobby: 'fix', title: 'Patch a nail hole',
+    body: 'Press a little spackle into the hole with a putty knife, scrape it flat, and let it dry. Sand it smooth, then touch it up with paint. Nobody will know it was there.' },
+  { id: 'fix-4', hobby: 'fix', title: 'Know your shutoffs',
+    body: 'Find your home\'s main water shutoff and your breaker panel before you ever need them. In a burst pipe, the minutes you spend looking are the costly part.',
+    tryIt: 'Walk your house tonight and label the main water valve and each breaker.' },
+
   // Sourdough and baking
   { id: 'bread-1', hobby: 'bread', title: 'A starter is just flour, water and time',
     body: 'Wild yeast and bacteria already live on flour. Feed them every day and in about a week they make a bubbly starter that can raise bread.',
@@ -57,7 +127,7 @@ export const CARDS = [
   { id: 'paint-3', hobby: 'paint', title: 'Wet-on-wet blooms',
     body: 'Brush clean water onto the paper, then touch in color. It spreads into soft, cloudy shapes you can\'t get any other way, perfect for skies and backgrounds.',
     steps: ['Wet a small square with clean water.', 'While it shines, touch the tip of a loaded brush to the middle.', 'Drop a second color in beside it and let them mingle.', 'Don\'t touch it again until it\'s dry.'],
-    tryIt: 'Paint three wet-on-wet squares: one sunset, one sea, one rose garden.' },
+    tryIt: 'Paint three wet-on-wet squares: one sunset, one sea, one field of flowers.' },
   { id: 'paint-4', hobby: 'paint', title: 'Paint light to dark',
     body: 'Watercolor is see-through, so you can\'t paint light over dark. Lay down your palest washes first, let them dry, then build darker layers on top.' },
 
@@ -78,12 +148,12 @@ export const CARDS = [
   { id: 'journal-1', hobby: 'journal', title: 'Three lines a day',
     body: 'A journal doesn\'t need pages. Write three lines each night: one thing you\'re thankful for, one thing that was hard, and one prayer for tomorrow.',
     tryIt: 'Leave a pen in your notebook by your bed tonight.' },
-  { id: 'journal-2', hobby: 'journal', title: 'Faux calligraphy with any pen',
+  { id: 'journal-2', hobby: 'journal', for: ['women', 'together'], title: 'Faux calligraphy with any pen',
     body: 'Write a word in cursive. Then go back and draw a second line next to every downstroke, the strokes your pen pulled down, and fill in the gap. It looks like brush lettering.',
     steps: ['Write the word slowly in cursive.', 'Find every stroke where your pen moved downward.', 'Draw a parallel line beside each one.', 'Fill in the space between the lines.'] },
   { id: 'journal-3', hobby: 'journal', title: 'A prayer list that shows answers',
     body: 'Draw a line down a page. Write requests on the left with the date. When God answers, write what happened on the right. Over a year it becomes a record of His faithfulness.' },
-  { id: 'journal-4', hobby: 'journal', title: 'Slow down your letters',
+  { id: 'journal-4', hobby: 'journal', for: ['women', 'together'], title: 'Slow down your letters',
     body: 'Beautiful handwriting is mostly slower handwriting. Keep letters the same height, the same slant, and evenly spaced. Practice one alphabet a day for a week.' },
 
   // Phone photography
@@ -133,6 +203,19 @@ export const CARDS = [
   { id: 'word-4', hobby: 'word', title: 'Pray it back',
     body: 'Turn the verse into a prayer in your own words. "Be still, and know that I am God" becomes "Lord, help me be still today and remember You are God." Praying it helps it stick.' },
 ];
+
+const fits = (item, editionId) => !item.for || !editionId || item.for.includes(editionId);
+
+// The hobbies for a brand, with any men's name swapped in
+export function hobbiesFor(editionId) {
+  return HOBBIES.filter((h) => fits(h, editionId)).map((h) => (editionId === 'men' && h.menTitle ? { ...h, title: h.menTitle } : h));
+}
+
+// The cards for a brand: its hobbies only, minus any card marked for other brands
+export function cardsFor(editionId) {
+  const ids = new Set(hobbiesFor(editionId).map((h) => h.id));
+  return CARDS.filter((c) => ids.has(c.hobby) && fits(c, editionId));
+}
 
 // The same shuffle all day, a new one tomorrow
 export function todaysOrder(cards) {

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import { Bookmark, BookmarkCheck, ChevronDown, Sparkles } from 'lucide-react';
 import { COLORS, FONTS, tint, toneColor } from '../../brand/tokens';
 import SubHeader from '../../components/SubHeader';
-import { HOBBIES, CARDS, todaysOrder } from '../../lib/learn';
+import { hobbiesFor, cardsFor, todaysOrder } from '../../lib/learn';
 import { todayISO } from '../../lib/workout';
 
 // A feed to scroll instead of social media: one small, useful thing per card.
@@ -15,13 +16,15 @@ const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; 
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage full or blocked */ } };
 
 export default function Learn() {
+  const { edition } = useOutletContext() || {};
+  const HOBBIES = useMemo(() => hobbiesFor(edition?.id), [edition?.id]);
   const [filter, setFilter] = useState('all');
   const [saved, setSaved] = useState(() => read(SAVED_KEY, []));
   const [seen, setSeen] = useState(() => {
     const s = read(SEEN_KEY, {});
     return s.date === todayISO() ? s.ids : [];
   });
-  const order = useMemo(() => todaysOrder(CARDS), []);
+  const order = useMemo(() => todaysOrder(cardsFor(edition?.id)), [edition?.id]);
   const list = filter === 'all' ? order : filter === 'saved' ? order.filter((c) => saved.includes(c.id)) : order.filter((c) => c.hobby === filter);
 
   const toggleSave = (id) => {
@@ -71,7 +74,7 @@ export default function Learn() {
           )}
           {list.map((c, i) => (
             <div key={c.id}>
-              <LessonCard card={c} saved={saved.includes(c.id)} onSave={() => toggleSave(c.id)} onSeen={() => markSeen(c.id)} />
+              <LessonCard card={c} hobbies={HOBBIES} saved={saved.includes(c.id)} onSave={() => toggleSave(c.id)} onSeen={() => markSeen(c.id)} />
               {filter === 'all' && i === NUDGE_AT - 1 && (
                 <div style={{ marginTop: 14, padding: '20px 18px', borderRadius: 20, background: COLORS.deep, color: '#fff', textAlign: 'center' }}>
                   <div style={{ fontFamily: FONTS.display, fontSize: 26 }}>That's {NUDGE_AT} new things</div>
@@ -88,10 +91,10 @@ export default function Learn() {
   );
 }
 
-function LessonCard({ card, saved, onSave, onSeen }) {
+function LessonCard({ card, hobbies, saved, onSave, onSeen }) {
   const ref = useRef(null);
   const [open, setOpen] = useState(false);
-  const hobby = HOBBIES.find((h) => h.id === card.hobby);
+  const hobby = hobbies.find((h) => h.id === card.hobby);
   const color = toneColor(hobby?.tone || 'ink');
 
   // Count a card as learned once most of it has been on screen for a moment
