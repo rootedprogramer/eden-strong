@@ -108,11 +108,15 @@ th{font-size:13px;font-weight:600;color:var(--mute)}
 .fs{max-width:520px;margin:0 auto;padding:6px 18px 40px;display:flex;flex-direction:column;gap:16px}
 .card{padding:18px;border-radius:22px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
 .modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gh{font-size:36px}.center{text-align:center}
+.prog.top{max-width:520px;margin:0 auto 4px;width:calc(100% - 36px)}
+.tips{margin:0;padding-left:18px;color:var(--mute)}.tips li{margin-bottom:8px}.tips b{color:var(--ink)}
+.scene{width:100%;height:auto;border-radius:20px;background:rgba(0,0,0,.25)}
 .mode{padding:14px 10px;border-radius:18px;border:2px solid transparent;background:var(--panel2);cursor:pointer;text-align:left}
 .mode b{display:block;font-size:16px}.mode span{font-size:12px;color:var(--mute)}
 .mode.on{border-color:var(--rose)}
 .dial{position:relative;display:flex;justify-content:center;padding-top:6px}
-.dial img{height:300px;width:auto;position:relative;z-index:1}
+.dial img{height:340px;width:auto;position:relative;z-index:1}
 .dial svg{position:absolute;bottom:-6px;width:280px}
 .hgt{display:flex;gap:10px}.hgt select{flex:1}
 .step{font-size:13px;font-weight:700;color:var(--rose);letter-spacing:.02em}
@@ -134,45 +138,51 @@ th{font-size:13px;font-weight:600;color:var(--mute)}
 .prog{height:6px;border-radius:9px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--rose);transition:width .3s}
 </style>
 <div class="flow" id="flow" hidden role="dialog" aria-modal="true" aria-labelledby="ftitle">
-  <div class="bar"><button class="x" id="close" aria-label="Close">×</button><h3 id="ftitle">Choose your scan</h3><span></span></div>
+  <div class="bar"><button class="x" id="back" aria-label="Back">‹</button><h3 id="ftitle">New scan</h3><button class="x" id="close" aria-label="Close">×</button></div>
 
-  <div class="fs" id="f1">
-    <div class="card">
-      <div class="modes" role="radiogroup" aria-label="Scan type">
-        <button class="mode" data-n="2" role="radio"><b>Quick</b><span>2 angles</span></button>
-        <button class="mode" data-n="4" role="radio"><b>Standard</b><span>4 angles</span></button>
-        <button class="mode on" data-n="12" role="radio"><b>Detailed</b><span>12 angles, most accurate</span></button>
-      </div>
-      <div class="dial"><img id="person" alt="A person standing with arms slightly out"><svg id="dialsvg" viewBox="0 0 280 70" aria-hidden="true"></svg></div>
-      <p class="small" style="text-align:center;margin:14px 0 0" id="modehint">You'll turn a little to your right 12 times, like the hours on a clock.</p>
+  <div class="prog top" aria-hidden="true"><i id="stepbar"></i></div>
+  <div class="fs" id="g1">
+    <div class="step" id="sn1"></div><h2 class="gh">How detailed?</h2>
+    <div class="modes" role="radiogroup" aria-label="Scan type">
+      <button class="mode" data-n="2" role="radio"><b>Quick</b><span>2 angles</span></button>
+      <button class="mode" data-n="4" role="radio"><b>Standard</b><span>4 angles</span></button>
+      <button class="mode on" data-n="12" role="radio"><b>Detailed</b><span>12 angles, most accurate</span></button>
     </div>
-    <div class="card">
-      <div style="font-weight:600;margin-bottom:8px">Your height</div>
-      <div class="hgt"><select id="ft" aria-label="Feet"></select><select id="inch" aria-label="Inches"></select></div>
-      <p class="small" style="margin:8px 0 0">Height sets the scale for every measurement.</p>
-    </div>
-    <button class="btn" id="to2">Continue</button>
+    <div class="dial"><img id="person" alt="A person standing with arms slightly out"><svg id="dialsvg" viewBox="0 0 280 70" aria-hidden="true"></svg></div>
+    <p class="muted center" id="modehint"></p>
+    <button class="btn" data-next>Continue</button>
   </div>
-
-  <div class="fs" id="f2" hidden>
-    <div class="card">
-      <div class="step">Step 1 of 3</div><h2 style="font-size:30px;margin:4px 0 6px">Phone height</h2>
-      <p class="muted" style="margin:0">Stand your phone up near the edge of a waist-height surface, screen facing you. Lean it on a mug or a book. Then step back about 8 feet.</p>
-    </div>
-    <div class="card">
-      <div class="step">Step 2 of 3</div><h2 style="font-size:30px;margin:4px 0 10px">Phone angle</h2>
-      <div class="angle" id="angle"><span class="ph" id="ph"></span><div><b id="deg">–</b><div class="small" id="degtxt">Tap to check that your phone stands straight up.</div></div></div>
-      <button class="btn ghost" id="chkangle" style="margin-top:12px">Check angle</button>
-    </div>
-    <div class="card">
-      <div class="step">Step 3 of 3</div><h2 style="font-size:30px;margin:4px 0 6px">Volume up</h2>
-      <p class="muted" style="margin:0">Turn your volume past halfway and your ringer on. The phone tells you when to turn.</p>
-    </div>
-    <p class="small" style="text-align:center;margin:0">Fitted clothes, hair up, shoes off. Arms a little out from your sides.</p>
+  <div class="fs" id="g2" hidden>
+    <div class="step"></div><h2 class="gh">How tall are you?</h2>
+    <p class="muted">Your height sets the scale for every measurement, so be as exact as you can.</p>
+    <div class="hgt"><select id="ft" aria-label="Feet"></select><select id="inch" aria-label="Inches"></select></div>
+    <button class="btn" data-next>Continue</button>
+  </div>
+  <div class="fs" id="g3" hidden>
+    <div class="step"></div><h2 class="gh">Get ready</h2>
+    <svg class="scene" viewBox="0 0 320 200" aria-hidden="true"><rect x="0" y="150" width="320" height="50" fill="rgba(251,245,242,.06)"/><rect x="18" y="96" width="70" height="8" rx="3" fill="#C9876C"/><rect x="26" y="104" width="6" height="46" fill="#9A5444"/><rect x="74" y="104" width="6" height="46" fill="#9A5444"/><rect x="70" y="66" width="12" height="30" rx="3" fill="#FBF5F2"/><path d="M82 72 L262 40 L262 160 L82 90Z" fill="rgba(127,208,138,.16)"/><image id="sceneP" x="222" y="30" width="80" height="124"/><text x="160" y="190" fill="#B9C4BB" font-size="11" text-anchor="middle" font-family="Montserrat">about 8 feet</text></svg>
+    <ul class="tips"><li><b>Phone at waist height</b>, standing up near the edge of a table or counter. Lean it on a mug or a book.</li><li><b>Fitted clothes</b>, hair up, shoes off.</li><li><b>Clear space</b> in front of a plain wall, with room to turn.</li></ul>
+    <button class="btn" data-next>Done, next</button>
+  </div>
+  <div class="fs" id="g4" hidden>
+    <div class="step"></div><h2 class="gh">Phone angle</h2>
+    <p class="muted">Stand your phone up the way you'll use it. The number should be close to zero.</p>
+    <div class="angle" id="angle"><span class="ph" id="ph"></span><div><b id="deg">–</b><div class="small" id="degtxt">Tap Check angle to start.</div></div></div>
+    <button class="btn ghost" id="chkangle">Check angle</button>
+    <button class="btn" data-next>Continue</button>
+  </div>
+  <div class="fs" id="g5" hidden>
+    <div class="step"></div><h2 class="gh">Turn your volume up</h2>
+    <p class="muted">Past halfway, ringer on. Your phone tells you out loud when to turn.</p>
+    <button class="btn ghost" id="testsnd">Play a test sound</button>
+    <button class="btn" data-next>I can hear it</button>
+  </div>
+  <div class="fs" id="g6" hidden>
+    <div class="step"></div><h2 class="gh">Ready when you are</h2>
+    <p class="muted center" id="readytxt">Tap Start, set the phone down, and walk back to your spot. Arms a little out from your sides.</p>
     <button class="go" id="start">Start scan</button>
     <label class="up">Upload photos instead<input type="file" accept="image/*" multiple id="fm" aria-label="Upload photos in the order you turned"></label>
   </div>
-
   <div class="fs" id="f3" hidden>
     <div class="cam" id="cam"><video id="vid" playsinline muted></video><img class="ghost" id="ghost" alt=""><span class="pos" id="pos"></span><span class="big" id="big"></span><span class="say" id="say">Green is good. Any red means you aren't fully in the frame yet.</span></div>
     <div class="dots" id="dots"></div>
@@ -206,21 +216,26 @@ const lerp=(a,b,u)=>a+(b-a)*u;
 function lin(tbl,t){t=Math.min(tbl[tbl.length-1][0],Math.max(tbl[0][0],t));for(let i=1;i<tbl.length;i++)if(t<=tbl[i][0]){const A=tbl[i-1],B=tbl[i],u=(t-A[0])/(B[0]-A[0]||1);return A.map((v,j)=>lerp(v,B[j],u))}return tbl[tbl.length-1]}
 // smooth curves: average the straight-line profile over a small window
 function interp(tbl,t){if(t<tbl[0][0]||t>tbl[tbl.length-1][0])return null;const out=lin(tbl,t).map(()=>0);let n=0;for(let d=-.014;d<=.0141;d+=.0035){lin(tbl,t+d).forEach((v,j)=>out[j]+=v);n++}return out.map(v=>v/n)}
-const TORSO=[[0,0,0,0],[.008,3.6,4.2,0],[.03,7,8.4,0],[.065,7.6,9.6,-.3],[.1,6.6,8.6,.3],[.122,4.6,5.6,.6],[.14,4.4,5,.2],[.16,7,5.8,-.2],[.178,16.2,8.6,-.5],[.2,16.8,10,0],[.235,15.8,12.2,1.4],[.262,15.4,13.2,2.2],[.29,14.1,11.6,1.2],[.33,12.9,10.2,.3],[.37,12.5,10,-.2],[.41,15,10.8,-.8],[.45,17.3,12,-1.6],[.475,17.6,12.4,-1.9],[.49,17,11.8,-1.6]];
-const LEG=[[.455,8.2,9.2,11,-1.2],[.49,8.6,8.6,10.4,-.9],[.55,8.4,8.2,9.2,-.3],[.62,8,7,8,0],[.7,7.2,5.4,6,.3],[.74,7,5.3,6,0],[.8,6.7,5.6,6.8,-1],[.88,6.3,4,4.6,-.5],[.95,6.1,2.9,3.4,0],[.975,6.1,3.2,6,1.6],[1,6.1,3,7,2]];
-const ARM=[[.185,16.2,3.6],[.2,17.4,4.4],[.25,19.6,4.2],[.33,22.6,3.4],[.36,23.6,3.2],[.44,27,2.6],[.47,28,2.4],[.5,29,2.9],[.55,30.4,2.4],[.565,30.7,1]];
+// half-width, half-depth and forward shift (cm) down a 165 cm woman, top of head = 0
+const TORSO=[[0,0,0,0],[.006,3.4,4,-.4],[.02,6.2,7.6,-.4],[.045,7.4,9.4,-.5],[.075,7.3,9.4,-.2],[.098,6.4,8.4,.6],[.115,5,6.4,1.4],[.128,4.2,5.2,.8],[.142,4.3,5.2,-.2],[.152,6,5.6,-.6],[.165,11.5,7.2,-.7],[.178,15.4,8.6,-.6],[.19,16.4,9.4,-.4],[.21,16,10.4,.2],[.235,15.4,11.8,1.2],[.258,15,12.8,2],[.28,14,11.6,1.3],[.31,13,10.4,.5],[.345,12.4,9.8,.1],[.37,12.6,10,-.2],[.4,14.4,10.8,-.8],[.43,16.6,11.8,-1.6],[.455,17.4,12.4,-2.1],[.475,17.2,12.2,-2],[.49,16.2,11.4,-1.4]];
+// hair gathered in a bun at the back of the head
+const BUN=[[.01,0,0,-9],[.018,2.6,2.6,-9.6],[.03,3.4,3.4,-10],[.042,2.8,2.8,-9.8],[.05,0,0,-9.4]];
+const LEG=[[.455,8.2,9.2,11,-1.2],[.49,8.6,8.8,10.6,-1],[.54,8.4,8.4,9.6,-.4],[.6,8.1,7.4,8.4,0],[.66,7.6,6.2,7,.3],[.715,7.2,5.2,5.8,.5],[.745,7,5,5.8,.1],[.79,6.8,5.4,6.6,-.9],[.84,6.6,4.8,5.8,-.8],[.9,6.3,3.6,4.2,-.2],[.945,6.2,2.8,3.2,0],[.965,6.2,3.1,4.4,1],[.985,6.2,3.6,7.6,2.6],[1,6.2,3.4,8,3]];
+// centre-out distance, then half-width and half-depth: hands are flat
+const ARM=[[.18,15.4,3.4,3.4],[.195,17,4.6,4.4],[.23,18.6,4.2,4.2],[.28,20.6,3.8,3.8],[.33,22.4,3.2,3.2],[.345,23,3.1,3.1],[.4,25.2,2.9,2.8],[.45,27.2,2.4,2.2],[.47,27.8,2.2,1.9],[.49,28.4,2.9,1.5],[.52,29.2,3,1.4],[.55,30,2.2,1.1],[.562,30.3,.8,.6]];
 function modelSlices(H=165,shape={}){
   const k=H/165,w=shape.waist||1,h=shape.hips||1,out=[];
   for(let i=0;i<=220;i++){const t=i/220,segs=[],T=interp(TORSO,t);
     if(T&&t<.49){const m=t>.3&&t<.42?w:t>=.42?h:1;segs.push({k:'body',x:0,a:T[1]*k*m,b:T[2]*k*m,z:T[3]*k})}
     const L=interp(LEG,t);if(L&&t>=.455){const m=t<.6?h:1;for(const s of[-1,1])segs.push({k:s<0?'legL':'legR',x:s*L[1]*k,a:L[2]*k*m,b:L[3]*k*m,z:L[4]*k})}
-    const A=interp(ARM,t);if(A)for(const s of[-1,1])segs.push({k:s<0?'armL':'armR',x:s*A[1]*k,a:A[2]*k,b:A[2]*k,z:0});
+    const A=interp(ARM,t);if(A)for(const s of[-1,1])segs.push({k:s<0?'armL':'armR',x:s*A[1]*k,a:A[2]*k,b:A[3]*k,z:0});
+    const B=interp(BUN,t);if(B&&shape.bun!==false)segs.push({k:'bun',x:0,a:B[1]*k,b:B[2]*k,z:B[3]*k});
     out.push({y:H*(1-t),segs})}
   return out;
 }
 function modelProfiles(H=165,shape={}){
   const side=[],front=[],sl=modelSlices(H,shape);
-  for(const s of sl){const t=1-s.y/H,body=s.segs.find(g=>g.k==='body'),legs=s.segs.filter(g=>g.k.startsWith('leg'));
+  for(const s of sl){s.segs=s.segs.filter(g=>g.k!=='bun');const t=1-s.y/H,body=s.segs.find(g=>g.k==='body'),legs=s.segs.filter(g=>g.k.startsWith('leg'));
     const g=body||legs[0];if(!g)continue;side.push([t,+(g.z+g.b).toFixed(1),+(g.z-g.b).toFixed(1)]);
     if(body)front.push([t,-body.a,body.a]);else if(legs.length)front.push([t,Math.min(...legs.map(l=>l.x-l.a)),Math.max(...legs.map(l=>l.x+l.a))])}
   return {side,front};
@@ -277,10 +292,11 @@ function personImage(view,w=360,h=640){
   const c=document.createElement('canvas');c.width=w;c.height=h;
   const r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDrawingBuffer:true});
   const sc=new THREE.Scene(),ca=new THREE.PerspectiveCamera(24,w/h,.1,50);
-  sc.add(new THREE.HemisphereLight(0xffffff,0x5a6b60,1.7));const d=new THREE.DirectionalLight(0xffffff,1.5);d.position.set(1.5,3,4);sc.add(d);
-  const mat=new THREE.MeshStandardMaterial({color:0xF1E6DF,roughness:.65});
+  sc.add(new THREE.HemisphereLight(0xfff6f0,0x31453a,1.5));const d=new THREE.DirectionalLight(0xffffff,1.7);d.position.set(2,3,4);sc.add(d);
+  const rim=new THREE.DirectionalLight(0xF0B9A8,1.1);rim.position.set(-3,2,-3);sc.add(rim);
+  const mat=new THREE.MeshStandardMaterial({color:0xE9D3C6,roughness:.55,metalness:0});
   const tr=tracksOf(modelSlices(165));for(const k in tr)for(const run of tr[k])if(run.length>2)sc.add(new THREE.Mesh(meshOf(run),mat));
-  const ang=view==='side'?Math.PI/2:view==='back'?Math.PI:0;ca.position.set(Math.sin(ang)*5.6,.86,Math.cos(ang)*5.6);ca.lookAt(0,.83,0);
+  const ang=view==='side'?Math.PI/2:view==='back'?Math.PI:view==='three'?.42:0;ca.position.set(Math.sin(ang)*5.6,.86,Math.cos(ang)*5.6);ca.lookAt(0,.83,0);
   r.render(sc,ca);const url=c.toDataURL('image/png');r.dispose();return url;
 }
 
@@ -380,20 +396,26 @@ $('selA').addEventListener('change',drawCompare);$('selB').addEventListener('cha
 
 // ---------- scan flow ----------
 let N=12,shots=[],running=false,stream=null;
-const flowStep=s=>{for(const id of['f1','f2','f3','f4'])$(id).hidden=id!==s;$('ftitle').textContent={f1:'Choose your scan',f2:'Set up',f3:'Scan in progress',f4:'Building your scan'}[s]};
+const GUIDE=['g1','g2','g3','g4','g5','g6'];let cur='g1';
+const flowStep=s=>{cur=s;for(const id of[...GUIDE,'f3','f4'])$(id).hidden=id!==s;const gi=GUIDE.indexOf(s);
+  $('ftitle').textContent=gi>=0?'New scan':s==='f3'?'Scan in progress':'Building your scan';
+  $('stepbar').style.width=gi>=0?((gi+1)/GUIDE.length*100)+'%':'100%';$('back').style.visibility=gi>0?'visible':'hidden';
+  if(gi>=0)$(s).querySelector('.step').textContent=`Step ${gi+1} of ${GUIDE.length}`;$('flow').scrollTop=0};
+for(const b of document.querySelectorAll('[data-next]'))b.addEventListener('click',()=>{if(cur==='g2')store.set('es-bodyscan',{ft:$('ft').value,inch:$('inch').value});flowStep(GUIDE[GUIDE.indexOf(cur)+1])});
+$('back').addEventListener('click',()=>{const gi=GUIDE.indexOf(cur);if(gi>0)flowStep(GUIDE[gi-1])});
+$('testsnd').addEventListener('click',()=>{beep();setTimeout(()=>speak('Can you hear me? Great.'),300)});
 function dial(){const n=N,ticks=[];for(let k=0;k<12;k++){const a=Math.PI/2+k/12*PI2,x=140+Math.cos(a)*120,y=30+Math.sin(a)*26,lab=(k%(12/n)===0)?`<text x="${140+Math.cos(a)*134}" y="${34+Math.sin(a)*32}" fill="${k===0?'#E7A88F':'#B9C4BB'}" font-size="12" text-anchor="middle" font-family="Montserrat">${k/(12/n)+1}</text>`:'';ticks.push(`<line x1="${x}" y1="${y}" x2="${140+Math.cos(a)*112}" y2="${30+Math.sin(a)*23}" stroke="#B9C4BB" stroke-width="1.5"/>${lab}`)}
   $('dialsvg').innerHTML=`<ellipse cx="140" cy="30" rx="120" ry="26" fill="rgba(251,245,242,.06)" stroke="rgba(251,245,242,.25)"/>${ticks.join('')}`;
   $('modehint').textContent=n===2?'Two photos: facing the phone, then turned to your right.':n===4?'You\'ll make a quarter turn to your right 4 times.':'You\'ll turn a little to your right 12 times, like the hours on a clock.'}
 for(const b of document.querySelectorAll('.mode'))b.addEventListener('click',()=>{N=+b.dataset.n;for(const o of document.querySelectorAll('.mode')){o.classList.toggle('on',o===b);o.setAttribute('aria-checked',o===b)}dial()});
-$('newscan').addEventListener('click',()=>{$('flow').hidden=false;flowStep('f1');dial();getPose().catch(()=>{})});
+$('newscan').addEventListener('click',()=>{$('flow').hidden=false;flowStep('g1');dial();getPose().catch(()=>{})});
 $('close').addEventListener('click',stopAll);
-$('to2').addEventListener('click',()=>{store.set('es-bodyscan',{ft:$('ft').value,inch:$('inch').value});flowStep('f2')});
 // phone angle: upright is beta ≈ 90°
 let angleOn=false;
 function onTilt(e){if(e.beta==null)return;const tilt=Math.round(Math.abs(90-Math.abs(e.beta)));$('deg').textContent=tilt+'°';const ok=tilt<=5;$('angle').classList.toggle('ok',ok);$('ph').style.transform=`rotateX(${Math.min(80,tilt)}deg)`;$('degtxt').textContent=ok?'Straight up. Good.':'Stand the phone straighter until this turns green.'}
 $('chkangle').addEventListener('click',async()=>{try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted')throw 0}
   if(!angleOn){addEventListener('deviceorientation',onTilt);angleOn=true}$('degtxt').textContent='Stand the phone up the way you will use it.'}catch(e){$('degtxt').textContent='This phone didn\'t share its angle. Just make sure it stands straight up.'}});
-const speak=t=>{$('say').textContent=t;try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}catch(e){}};
+const speak=t=>{if(cur==='f3')$('say').textContent=t;try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}catch(e){}};
 let actx=null;const beep=()=>{try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.18)}catch(e){}};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function count(n){for(let i=n;i>0&&running;i--){$('big').textContent=i;await wait(1000)}$('big').textContent=''}
@@ -446,7 +468,7 @@ size();
 const last=hist()[0];
 if(last&&last.side){show(modelSlices(last.H),last.H,null,'Sample');showStats(last.m);$('chip').textContent='Sample shape · your last numbers'}
 else show(modelSlices(165),165,null,'Sample');
-try{const front=personImage('front');$('person').src=front;$('ghost').src=front}catch(e){}
+try{$('person').src=personImage('three');$('ghost').src=personImage('front');$('sceneP').setAttribute('href',personImage('side'))}catch(e){}
 fillSelects();dial();
 }
 </script>
