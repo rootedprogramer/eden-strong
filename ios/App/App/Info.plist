@@ -6,6 +6,8 @@
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
+	<key>NSCameraUsageDescription</key>
+	<string>The body scan uses your camera to measure your shape. Your photos stay on your phone.</string>
 	<key>CFBundleDisplayName</key>
         <string>Eden Strong</string>
 	<key>CFBundleExecutable</key>
