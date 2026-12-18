@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { Pencil, Plus, Search, Trash2, ChevronRight, History } from 'lucide-react';
+import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
+import { Pencil, Plus, Search, Trash2, ChevronRight, History, Target } from 'lucide-react';
 import { COLORS, FONTS, tint } from '../../brand/tokens';
 import WeekStrip from '../../components/WeekStrip';
 import Sheet, { fieldLabel, fieldInput, primaryButton } from '../../components/Sheet';
 import { loadMyMealPlan } from '../../lib/mealPlans';
 import { WEEKDAYS, weekdayNumber, todayISO } from '../../lib/workout';
-import { SPLITS, macrosFor, pctFromGoal, splitIdFor, scaleFood, searchFoods } from '../../lib/nutrition';
+import { SPLITS, macrosFor, pctFromGoal, splitIdFor, scaleFood, searchFoods, fiberGoalFor, insertMealLog } from '../../lib/nutrition';
 import { supabase } from '../../lib/supabaseClient';
 
 const MACROS = [
@@ -16,6 +16,8 @@ const MACROS = [
 ];
 
 export default function Nutrition() {
+  const navigate = useNavigate();
+  const { edition } = useOutletContext() || {};
   const [params, setParams] = useSearchParams();
   const [uid, setUid] = useState(null);
   const [goal, setGoal] = useState(null);
@@ -53,8 +55,9 @@ export default function Nutrition() {
       protein: t.protein + (m.protein || 0),
       fat: t.fat + (m.fat || 0),
       carbs: t.carbs + (m.carbs || 0),
+      fiber: t.fiber + (Number(m.fiber) || 0),
     }),
-    { calories: 0, protein: 0, fat: 0, carbs: 0 }
+    { calories: 0, protein: 0, fat: 0, carbs: 0, fiber: 0 }
   );
 
   const removeMeal = async (m) => {
@@ -83,11 +86,12 @@ export default function Nutrition() {
 
       {/* Today's numbers */}
       {!loading && !goal && (
-        <button onClick={() => setSheet('goal')} style={{ ...cardStyle, marginTop: 20, width: '100%', textAlign: 'left', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12 }}>
+        <button onClick={() => navigate('/dashboard/nutrition/target')} style={{ ...cardStyle, marginTop: 20, width: '100%', textAlign: 'left', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12 }}>
+          <Target size={26} color={COLORS.gold} style={{ flex: 'none' }} />
           <span style={{ flex: 1 }}>
-            <span style={{ display: 'block', fontFamily: FONTS.body, fontSize: 15, fontWeight: 600, color: COLORS.ink }}>Set your daily calories</span>
+            <span style={{ display: 'block', fontFamily: FONTS.body, fontSize: 15, fontWeight: 600, color: COLORS.ink }}>Find your daily calories</span>
             <span style={{ display: 'block', fontFamily: FONTS.body, fontSize: 13, color: COLORS.mute, marginTop: 4, lineHeight: 1.5 }}>
-              Pick a calorie goal and protein, carbs, and fat are worked out for you.
+              Answer four quick questions about your body and goal. You get calories, protein, fat and carbs, plus meal plans that fit.
             </span>
           </span>
           <ChevronRight size={20} color={COLORS.mute} />
@@ -105,11 +109,14 @@ export default function Nutrition() {
               <button onClick={() => setSheet('goal')} style={{ marginTop: 8, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 999, border: `1px solid ${COLORS.line}`, background: 'transparent', color: COLORS.ink, fontFamily: FONTS.body, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
                 <Pencil size={13} /> Edit goal
               </button>
+              <button onClick={() => navigate('/dashboard/nutrition/target')} style={{ marginTop: 8, marginLeft: 6, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 999, border: `1px solid ${COLORS.line}`, background: 'transparent', color: COLORS.ink, fontFamily: FONTS.body, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+                <Target size={13} /> My target
+              </button>
             </div>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 18 }}>
-            {MACROS.map(([key, label]) => {
-              const target = goal[key] || 0;
+            {[...MACROS, ['fiber', 'Fiber']].map(([key, label]) => {
+              const target = key === 'fiber' ? fiberGoalFor(goal, edition?.id) : goal[key] || 0;
               const pct = target ? Math.min(100, Math.round((totals[key] / target) * 100)) : 0;
               return (
                 <div key={key}>
@@ -140,7 +147,7 @@ export default function Nutrition() {
             <span style={{ flex: 1, minWidth: 0 }}>
               <span style={{ display: 'block', fontFamily: FONTS.body, fontSize: 14, fontWeight: 600, color: COLORS.ink }}>{m.name}</span>
               <span style={{ display: 'block', fontFamily: FONTS.body, fontSize: 12, color: COLORS.mute, marginTop: 2 }}>
-                {m.protein || 0}g protein, {m.carbs || 0}g carbs, {m.fat || 0}g fat
+                {m.protein || 0}g protein, {m.carbs || 0}g carbs, {m.fat || 0}g fat{m.fiber != null ? `, ${m.fiber}g fiber` : ''}
               </span>
             </span>
             <span style={{ fontFamily: FONTS.body, fontSize: 14, fontWeight: 600, color: COLORS.ink, whiteSpace: 'nowrap' }}>{m.calories} cal</span>
@@ -290,7 +297,7 @@ function LogFoodSheet({ uid, onClose, onSaved }) {
       const since = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
       const { data } = await supabase
         .from('meal_logs')
-        .select('name, calories, protein, carbs, fat, logged_at')
+        .select('*')
         .eq('user_id', uid)
         .gte('log_date', since)
         .order('logged_at', { ascending: false })
@@ -318,13 +325,14 @@ function LogFoodSheet({ uid, onClose, onSaved }) {
   }, [query]);
 
   const save = async (entry) => {
-    await supabase.from('meal_logs').insert({
+    await insertMealLog(supabase, {
       user_id: uid,
       name: entry.name,
       calories: Math.round(Number(entry.calories) || 0),
       protein: Math.round(Number(entry.protein) || 0),
       carbs: Math.round(Number(entry.carbs) || 0),
       fat: Math.round(Number(entry.fat) || 0),
+      fiber: entry.fiber,
       log_date: todayISO(),
       logged_at: new Date().toISOString(),
     });
@@ -437,8 +445,8 @@ function AmountSheet({ food, onBack, onClose, onSave }) {
         </select>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6, marginTop: 14 }}>
-        {[['Calories', n.calories, ''], ['Protein', n.protein, 'g'], ['Carbs', n.carbs, 'g'], ['Fat', n.fat, 'g']].map(([label, v, u]) => (
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 6, marginTop: 14 }}>
+        {[['Calories', n.calories, ''], ['Protein', n.protein, 'g'], ['Carbs', n.carbs, 'g'], ['Fat', n.fat, 'g'], ['Fiber', n.fiber, 'g']].map(([label, v, u]) => (
           <div key={label} style={{ padding: '10px 4px', borderRadius: 12, background: tint(COLORS.gold, 14), textAlign: 'center' }}>
             <div style={{ fontFamily: FONTS.body, fontSize: 17, fontWeight: 700, color: COLORS.ink }}>{v}{u}</div>
             <div style={{ fontFamily: FONTS.body, fontSize: 11, color: COLORS.mute, marginTop: 2 }}>{label}</div>
@@ -458,7 +466,7 @@ function AmountSheet({ food, onBack, onClose, onSave }) {
 }
 
 function ManualForm({ onSave }) {
-  const [f, setF] = useState({ name: '', calories: '', protein: '', carbs: '', fat: '' });
+  const [f, setF] = useState({ name: '', calories: '', protein: '', carbs: '', fat: '', fiber: '' });
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: k === 'name' ? e.target.value : e.target.value.replace(/[^\d.]/g, '') }));
   // Fills calories in from the macros if they're left blank
   const fromMacros = Math.round((Number(f.protein) || 0) * 4 + (Number(f.carbs) || 0) * 4 + (Number(f.fat) || 0) * 9);
@@ -468,7 +476,7 @@ function ManualForm({ onSave }) {
       <label style={fieldLabel} htmlFor="m-name">Food</label>
       <input id="m-name" value={f.name} onChange={set('name')} placeholder="Chicken burrito bowl" style={fieldInput} />
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8, marginTop: 10 }}>
-        {[['calories', 'Calories'], ['protein', 'Protein (g)'], ['carbs', 'Carbs (g)'], ['fat', 'Fat (g)']].map(([k, label]) => (
+        {[['calories', 'Calories'], ['protein', 'Protein (g)'], ['carbs', 'Carbs (g)'], ['fat', 'Fat (g)'], ['fiber', 'Fiber (g)']].map(([k, label]) => (
           <div key={k}>
             <label style={fieldLabel} htmlFor={`m-${k}`}>{label}</label>
             <input id={`m-${k}`} inputMode="decimal" value={f[k]} onChange={set(k)} placeholder={k === 'calories' && fromMacros ? String(fromMacros) : ''} style={fieldInput} />

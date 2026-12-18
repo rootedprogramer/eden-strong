@@ -5,6 +5,7 @@ import { COLORS, FONTS, tint, toneColor } from '../../brand/tokens';
 import SubHeader from '../../components/SubHeader';
 import Sprig from '../../components/Sprig';
 import { supabase } from '../../lib/supabaseClient';
+import { insertMealLog } from '../../lib/nutrition';
 import { todayISO } from '../../lib/workout';
 import { toneFor, guessCategory } from './RecipeBook';
 import { BrandMark } from '../../components/BrandArt';
@@ -40,13 +41,14 @@ export default function Recipe() {
     const { data: userData } = await supabase.auth.getUser();
     const uid = userData?.user?.id;
     if (uid) {
-      await supabase.from('meal_logs').insert({
+      await insertMealLog(supabase, {
         user_id: uid,
         name: planServings !== 1 ? `${r.title} (${formatServings(planServings)})` : r.title,
         calories: portion.calories,
         protein: portion.protein,
         fat: portion.fat,
         carbs: portion.carbs,
+        fiber: portion.fiber,
         log_date: todayISO(),
         logged_at: new Date().toISOString(),
       });
@@ -160,6 +162,11 @@ function MacroRings({ r }) {
           </div>
         );
       })}
+      {r.fiber != null && (
+        <div style={{ alignSelf: 'center', fontFamily: FONTS.body, fontSize: 14, color: COLORS.ink }}>
+          <span style={{ fontSize: 17, fontWeight: 700 }}>{Math.round(Number(r.fiber))}g</span> fiber
+        </div>
+      )}
     </div>
   );
 }

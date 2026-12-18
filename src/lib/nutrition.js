@@ -45,6 +45,7 @@ export function scaleFood(per100, grams) {
     protein: Math.round(per100.protein * f),
     carbs: Math.round(per100.carbs * f),
     fat: Math.round(per100.fat * f),
+    fiber: Math.round((Number(per100.fiber) || 0) * f),
   };
 }
 
@@ -62,7 +63,7 @@ function normalizeOff(p) {
     id: `off-${p.code || p.product_name}`,
     name: p.product_name,
     brand: (p.brands || '').split(',')[0].trim() || null,
-    per100: { calories: round1(kcal), protein: round1(n.proteins_100g), carbs: round1(n.carbohydrates_100g), fat: round1(n.fat_100g) },
+    per100: { calories: round1(kcal), protein: round1(n.proteins_100g), carbs: round1(n.carbohydrates_100g), fat: round1(n.fat_100g), fiber: round1(n.fiber_100g) },
     servings,
   };
 }
@@ -86,4 +87,24 @@ export async function searchFoods(query) {
   if (!res.ok) throw new Error('Food search is unavailable right now.');
   const data = await res.json();
   return (data.products || []).map(normalizeOff).filter(Boolean).slice(0, 12);
+}
+
+// Daily fiber goal: about 14 g for every 1,000 calories (the US dietary
+// guideline), or 25 g for women and 38 g for men when there's no calorie goal.
+export function fiberGoalFor(goal, brandId) {
+  if (goal && Number(goal.fiber) > 0) return Math.round(Number(goal.fiber));
+  if (goal && Number(goal.calories) > 0) return Math.max(20, Math.round((Number(goal.calories) / 1000) * 14));
+  return brandId === 'men' ? 38 : 25;
+}
+
+// Adds a meal to today's log. If the database doesn't have the fiber column
+// yet, saves the meal without it rather than losing it.
+export async function insertMealLog(supabase, row) {
+  const clean = { ...row, fiber: row.fiber == null || row.fiber === '' ? null : Math.round(Number(row.fiber) || 0) };
+  let { error } = await supabase.from('meal_logs').insert(clean);
+  if (error && /fiber/i.test(error.message || '')) {
+    const { fiber, ...rest } = clean;
+    ({ error } = await supabase.from('meal_logs').insert(rest));
+  }
+  return { error };
 }

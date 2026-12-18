@@ -26,8 +26,8 @@ export default function MealPlans() {
       <SubHeader title="Meal plans" />
       <div style={{ padding: '4px 16px 48px' }}>
         <p style={{ margin: '4px 2px 0', fontFamily: FONTS.body, fontSize: 16, fontWeight: 600, color: COLORS.ink, lineHeight: 1.5 }}>
-          Each plan is a full example week for a daily calorie and protein target. Not sure of your numbers? Work out your calorie and protein goal on the{' '}
-          <Link to="/dashboard/nutrition" style={{ color: COLORS.gold }}>Nutrition page</Link>, then pick the closest plan.
+          Each plan is a full example week for a daily calorie and protein target. Not sure of your numbers? Find them on the{' '}
+          <Link to="/dashboard/nutrition/target" style={{ color: COLORS.gold }}>calorie target</Link> page, and it will show the plans that fit.
         </p>
         {together && (
           <p style={{ margin: '10px 2px 0', fontFamily: FONTS.body, fontSize: 14, color: COLORS.ink, lineHeight: 1.5 }}>

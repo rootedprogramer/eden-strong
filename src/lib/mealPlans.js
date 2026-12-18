@@ -23,7 +23,7 @@ export function itemNutrition(item) {
   const r = item.recipe || {};
   const s = servingsOf(item);
   const pick = (k) => (r[k] == null ? null : round1(Number(r[k]) * s));
-  return { calories: r.calories == null ? null : Math.round(r.calories * s), protein: pick('protein'), fat: pick('fat'), carbs: pick('carbs') };
+  return { calories: r.calories == null ? null : Math.round(r.calories * s), protein: pick('protein'), fat: pick('fat'), carbs: pick('carbs'), fiber: pick('fiber') };
 }
 
 export function dayTotals(items) {

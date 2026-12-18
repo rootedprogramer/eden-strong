@@ -90,7 +90,11 @@ export default function Devotion() {
           )}
 
           <div style={{ marginTop: 20, padding: '20px 20px', borderRadius: 18, background: COLORS.deep }}>
-            <div style={{ fontFamily: FONTS.display, fontSize: 21, color: '#fff', fontStyle: 'italic', lineHeight: 1.45 }}>“{d.scripture_text}”</div>
+            {d.scripture_text ? (
+              <div style={{ fontFamily: FONTS.display, fontSize: 21, color: '#fff', fontStyle: 'italic', lineHeight: 1.45 }}>“{d.scripture_text}”</div>
+            ) : (
+              <div style={{ fontFamily: FONTS.display, fontSize: 19, color: '#fff', lineHeight: 1.45 }}>Open your Bible and read today’s passage slowly.</div>
+            )}
             <div style={{ marginTop: 12, fontFamily: FONTS.brand, fontSize: 11, letterSpacing: '0.2em', color: COLORS.rose, textTransform: 'uppercase' }}>{d.scripture_ref}</div>
           </div>
 

@@ -13,6 +13,7 @@ import ProgramDetail from './screens/dashboard/programs/ProgramDetail';
 import LogWorkout from './screens/dashboard/LogWorkout';
 import Profile from './screens/dashboard/Profile';
 import Nutrition from './screens/dashboard/Nutrition';
+import NutritionTarget from './screens/dashboard/NutritionTarget';
 import RecipeBook from './screens/dashboard/RecipeBook';
 import Recipe from './screens/dashboard/Recipe';
 import DailyBread from './screens/dashboard/DailyBread';
@@ -100,6 +101,7 @@ export default function App() {
           <Route path="nutrition/tap-cook" element={<Navigate to="/dashboard/nutrition/daily-bread" replace />} />
           <Route path="nutrition/cook/:id" element={<CookRecipe />} />
           <Route path="nutrition/plan" element={<MealPlan />} />
+          <Route path="nutrition/target" element={<NutritionTarget />} />
           <Route path="nutrition/meal-plans" element={<MealPlans />} />
           <Route path="nutrition/meal-plans/:id" element={<MealPlan />} />
           <Route path="mind" element={<Mind />} />

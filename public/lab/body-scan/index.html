@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Body scan</title>
 <script>
 // Which app opened this page: ?brand=women (Eden Strong), men (Fidoryn) or together (Everlasting Love)
@@ -115,7 +115,8 @@ th{font-size:13px;font-weight:600;color:var(--mute)}
 
 <style>
 .flow{position:fixed;inset:0;z-index:20;background:linear-gradient(180deg,var(--flow),var(--g2) 70%);overflow-y:auto}
-.flow .bar{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;padding:14px 16px}
+.flow .bar{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 14px}
+.flow{padding-bottom:env(safe-area-inset-bottom,0px)}
 .flow .bar h3{text-align:center;font:600 17px/1.2 Montserrat,sans-serif}
 .x{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:rgba(251,245,242,.06);cursor:pointer;font-size:22px;line-height:1}
 .fs{max-width:520px;margin:0 auto;padding:6px 18px 40px;display:flex;flex-direction:column;gap:16px}
@@ -381,19 +382,62 @@ function clip(poly,nx,nz,c){const out=[];for(let i=0;i<poly.length;i++){const a=
   if(da<=0)out.push(a);if((da<0)!==(db<0)&&da!==db){const u=da/(da-db);out.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u])}}return out}
 const perim=p=>{let s=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=Math.hypot(b[0]-a[0],b[1]-a[1])}return s};
 
+// Each arm as a line: shoulder, elbow, wrist, then on through the hand
+function armLines(S){const L=S.lm;return [[11,13,15],[12,14,16]].map(([a,b,c])=>{const e=L[b],w=L[c];return [L[a],e,w,{x:w.x+(w.x-e.x)*.45,y:w.y+(w.y-e.y)*.45}]})}
+function armX(line,y){for(let i=0;i<3;i++){const p=line[i],q=line[i+1];if(p.y!==q.y&&(y-p.y)*(y-q.y)<=0)return p.x+(q.x-p.x)*(y-p.y)/(q.y-p.y)}return null}
+// Smoothing down the body: a median takes out single bad rows, then an average evens it out
+const median=a=>{const b=a.slice().sort((x,y)=>x-y);return b[b.length>>1]};
+function smooth1(vals,rm=2,ra=3){const n=vals.length,m=vals.map((_,i)=>median(vals.slice(Math.max(0,i-rm),i+rm+1)));
+  return m.map((_,i)=>{let s=0,c=0;for(let j=Math.max(0,i-ra);j<=Math.min(n-1,i+ra);j++){s+=m[j];c++}return s/c})}
+const RAYS=64;
+function smoothRun(run){if(run.length<5)return;
+  if(run[0].poly){
+    const C=run.map(g=>{let x=0,z=0;for(const p of g.poly){x+=p[0];z+=p[1]}return[x/g.poly.length,z/g.poly.length]});
+    const R=run.map((g,j)=>[...Array(RAYS).keys()].map(q=>{const p=rayPoly(g.poly,q/RAYS*PI2);return Math.hypot(p[0]-C[j][0],p[1]-C[j][1])}));
+    const cx=smooth1(C.map(c=>c[0])),cz=smooth1(C.map(c=>c[1]));
+    const cols=[...Array(RAYS).keys()].map(q=>smooth1(R.map(r=>r[q])));
+    run.forEach((g,j)=>{let rs=cols.map(c=>c[j]);
+      rs=rs.map((r,q)=>(rs[(q+RAYS-1)%RAYS]+2*r+rs[(q+1)%RAYS])/4); // round off corners
+      if(g.head){const m=median(rs)*1.22;rs=rs.map(r=>Math.min(r,m))} // hair sticking out isn't head
+      g.poly=rs.map((r,q)=>[cx[j]+Math.cos(q/RAYS*PI2)*r,cz[j]+Math.sin(q/RAYS*PI2)*r])});
+  }else for(const f of['x','a','b','z']){const v=smooth1(run.map(g=>g[f]||0));run.forEach((g,j)=>{g[f]=v[j]})}}
+function smoothSlices(slices){const keys=new Set();for(const s of slices)for(const g of s.segs)keys.add(g.k);
+  for(const k of keys){let run=[];for(const s of slices){const g=s.segs.find(q=>q.k===k);if(g)run.push(g);else{smoothRun(run);run=[]}}smoothRun(run)}}
+
 async function computeScan(shots,H,onStep){
   const n=shots.length,views=[];
-  for(let k=0;k<n;k++){const S=await analyze(shots[k]),f=frame(S);views.push({S,f,s:H/f.hp,ax:f.ax,th:k/n*PI2});onStep(k+1,n)}
+  for(let k=0;k<n;k++){const S=await analyze(shots[k]),f=frame(S),L=S.lm;views.push({S,f,s:H/f.hp,ax:f.ax,th:k/n*PI2,arms:armLines(S),r:.027*f.hp,c:(L[11].x+L[12].x+L[23].x+L[24].x)/4});onStep(k+1,n)}
+  // Photos taken square to the body (facing the phone or back to it): only there do arms sit beside the body
+  const sep=v=>Math.abs(v.S.lm[11].x-v.S.lm[12].x)*v.s,maxSep=Math.max(...views.map(sep));for(const v of views)v.square=sep(v)>.93*maxSep;
   const v0=views[0],vS=views[n===2?1:n/4],F=v0.S,fF=v0.f;
   const yAt=(v,t)=>Math.round(v.f.top+t*v.f.hp),tOf=y=>(y-fF.top)/fF.hp;
   const shT=tOf(fF.sh.y),hipT=tOf(fF.hip.y),kneeT=tOf(fF.knee.y),T=hipT-shT;
   let crT=hipT+.08;for(let t=hipT;t<hipT+.25;t+=.002){if(!F.on[yAt(v0,t)*F.w+Math.round(v0.ax)]){crT=t;break}}
-  const runOf=(v,t,tol=.03)=>runAt(runs(v.S,yAt(v,t)),v.ax,v.S.w*tol);
+  // Where an arm touches the body, cut the row at the arm's inner edge so arms never count as chest, waist or hips.
+  // Skipped when the arm is in front of or behind the body (side views), where it doesn't widen the outline.
+  const clipArms=(v,y,r)=>{if(!v.square)return r;let[x0,x1]=r;for(const line of v.arms){const ax=armX(line,y);if(ax==null||Math.abs(ax-v.c)<.07*v.f.hp)continue;
+    if(ax>v.c&&ax-v.r<x1)x1=Math.max(v.c+1,ax-v.r);if(ax<v.c&&ax+v.r>x0)x0=Math.min(v.c-1,ax+v.r)}return x1-x0>2?[x0,x1]:r};
+  const runOf=(v,t,tol=.03)=>{const y=yAt(v,t),r=runAt(runs(v.S,y),v.ax,v.S.w*tol);return r&&t>shT-.03&&t<crT?clipArms(v,y,r):r};
+  const isArmRun=(v,y,r)=>v.arms.some(line=>{const ax=armX(line,y);return ax!=null&&Math.abs((r[0]+r[1])/2-ax)<1.8*v.r&&r[1]-r[0]<3.4*v.r});
+  // The arms, from the front photo: whatever's around each arm's line, outside the body
+  const armSegs=t=>{const y=yAt(v0,t),rs=runs(F,y),body=t<crT?runOf(v0,t):null,out=[];
+    for(const line of v0.arms){const ax=armX(line,y);if(ax==null||Math.abs(ax-v0.c)<.07*fF.hp)continue;
+      let a0=1e9,a1=-1e9;const lo=ax-2.2*v0.r,hi=ax+2.2*v0.r;
+      for(const r of rs){const s0=Math.max(r[0],lo),s1=Math.min(r[1],hi);if(s1>s0){a0=Math.min(a0,s0);a1=Math.max(a1,s1)}}
+      if(body){if(ax>v0.c)a0=Math.max(a0,body[1]);else a1=Math.min(a1,body[0])}
+      if(a1-a0<2)continue;const half=Math.min((a1-a0)/2,1.1*v0.r),mid=Math.min(Math.max((a0+a1)/2,ax-v0.r),ax+v0.r);
+      out.push({k:ax<v0.ax?'armL':'armR',x:(mid-v0.ax)*v0.s,a:half*v0.s,b:half*v0.s*.9,z:0})}
+    return out};
   const width=(v,t)=>{const r=runOf(v,t);return r?(r[1]-r[0])*v.s:0};
   const hull=t=>{let poly=[[-150,-150],[150,-150],[150,150],[-150,150]];
     for(const v of views){const r=runOf(v,t);if(!r)return null;const a=(r[0]-v.ax)*v.s,b=(r[1]-v.ax)*v.s,ux=Math.cos(v.th),uz=Math.sin(v.th);
       poly=clip(poly,ux,uz,b);poly=clip(poly,-ux,-uz,-a);if(poly.length<3)return null}return poly};
-  const circ=t=>{if(n===2){const w=width(v0,t),d=width(vS,t);return w&&d?ellipse(w/2,d/2):0}const p=hull(t);return p?perim(p):0};
+  // With 2 or 4 photos the body is seen from only two directions, so each slice is an oval from its width and depth
+  // (tracing the box around it reads about 27% too big). With 12 photos, the 6-sided outline is trimmed to the curve inside it.
+  const avgW=(a,b,t)=>{const x=width(a,t),y=b?width(b,t):0;return x&&y?(x+y)/2:x||y};
+  const vB=n===4?views[2]:null,vS2=n===4?views[3]:null,m6=n/2,ROUND=Math.PI/(m6*Math.tan(Math.PI/m6));
+  const circ1=t=>{if(n<=4){const w=avgW(v0,vB,t),d=avgW(vS,vS2,t);return w&&d?ellipse(w/2,d/2):0}const p=hull(t);return p?perim(p)*ROUND:0};
+  const circ=t=>{const c=[-.006,-.003,0,.003,.006].map(d=>circ1(t+d)).filter(Boolean);return c.length>2?median(c):0};
   const pick=(a,b,big,fn=circ)=>{let best=null;for(let t=a;t<=b;t+=.003){const c=fn(t);if(!c)continue;if(!best||(big?c>best.c:c<best.c))best={t,c}}return best||{t:(a+b)/2,c:0}};
   const chestT=n===2?pick(shT+.12*T,shT+.38*T,true,t=>width(vS,t)).t:pick(shT+.12*T,shT+.38*T,true).t;
   const waist=pick(shT+.45*T,hipT-.05*T,false),hips=pick(hipT-.08*T,Math.min(crT,hipT+.3*T),true);
@@ -403,10 +447,13 @@ async function computeScan(shots,H,onStep){
   const slices=[];
   for(let i=0;i<=180;i++){const t=i/180,segs=[],ss=runOf(vS,t,.06);if(!ss)continue;
     const dep=(ss[1]-ss[0])*vS.s,zc=((ss[0]+ss[1])/2-vS.ax)*vS.s*vS.f.facing;
-    for(const r of runs(F,yAt(v0,t))){const mx=((r[0]+r[1])/2-v0.ax)*v0.s,a=(r[1]-r[0])*v0.s/2,isBody=r[0]<=v0.ax&&r[1]>=v0.ax;
-      if(t<crT){if(isBody){const p=n>2?hull(t):null;segs.push(p?{k:'body',poly:p}:{k:'body',x:mx,a,b:dep/2,z:zc})}else if(t>shT-.02)segs.push({k:mx<0?'armL':'armR',x:mx,a,b:a*.9,z:0})}
-      else segs.push({k:mx<0?'legL':'legR',x:mx,a,b:Math.min(dep/2,a*1.25),z:zc})}
+    const y=yAt(v0,t);segs.push(...armSegs(t));
+    if(t<crT){const r=runOf(v0,t);if(r){const mx=((r[0]+r[1])/2-v0.ax)*v0.s,a=(r[1]-r[0])*v0.s/2,p=n>4?hull(t):null;
+      segs.push(p?{k:'body',poly:p,head:t<shT-.07}:{k:'body',x:mx,a,b:t<shT-.07?Math.min(dep/2,a*1.25):dep/2,z:zc})}}
+    // knees touching: split down the middle
+    else for(const r0 of runs(F,y).flatMap(q=>q[0]<v0.ax-2&&q[1]>v0.ax+2?[[q[0],v0.ax],[v0.ax,q[1]]]:[q])){const r=r0;if(isArmRun(v0,y,r))continue;const mx=((r[0]+r[1])/2-v0.ax)*v0.s,a=(r[1]-r[0])*v0.s/2;segs.push({k:mx<0?'legL':'legR',x:mx,a,b:Math.min(dep/2,a*1.25),z:zc})}
     slices.push({y:H*(1-t),segs})}
+  smoothSlices(slices);
   // outlines for comparing
   const side=[],front=[];
   for(let i=0;i<=150;i++){const t=i/150,r=runOf(vS,t,.06);if(r){const a=(r[0]-vS.ax)*vS.s,b=(r[1]-vS.ax)*vS.s;side.push(vS.f.facing>0?[t,+b.toFixed(1),+a.toFixed(1)]:[t,+(-a).toFixed(1),+(-b).toFixed(1)])}

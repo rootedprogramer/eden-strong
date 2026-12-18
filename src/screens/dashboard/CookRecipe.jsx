@@ -4,6 +4,7 @@ import { Check, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Users } from 
 import { COLORS, FONTS, tint } from '../../brand/tokens';
 import SubHeader from '../../components/SubHeader';
 import { supabase } from '../../lib/supabaseClient';
+import { insertMealLog } from '../../lib/nutrition';
 import { BASICS, MEAL_BLESSING, labelFor, loadKitchen, addToGrocery } from '../../lib/kitchen';
 import { ding, primeDing } from '../../lib/ding';
 
@@ -42,13 +43,14 @@ export default function CookRecipe() {
   const logMeal = async () => {
     setLogging(true);
     if (kitchen.uid) {
-      await supabase.from('meal_logs').insert({
+      await insertMealLog(supabase, {
         user_id: kitchen.uid,
         name: recipe.title,
         calories: recipe.calories,
         protein: recipe.protein,
         fat: recipe.fat,
         carbs: recipe.carbs,
+        fiber: recipe.fiber,
         log_date: todayISO(),
         logged_at: new Date().toISOString(),
       });
