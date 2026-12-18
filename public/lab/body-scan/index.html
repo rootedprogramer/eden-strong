@@ -37,53 +37,76 @@ button,select,input{font:inherit;font-size:16px;color:inherit}
 <body>
 
 <style>
-.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:center;padding-block:22px 10px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start;padding-block:14px 10px}
 @media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
-.stage{position:relative;aspect-ratio:4/5;max-height:74vh;border-radius:28px;overflow:hidden;background:radial-gradient(110% 80% at 50% 25%,var(--g1),var(--g2));touch-action:none}
-.stage canvas{display:block;width:100%;height:100%}
-.chip{position:absolute;left:14px;top:14px;padding:6px 12px;border-radius:999px;background:rgba(251,245,242,.1);font-size:13px;font-weight:600}
-.hint{position:absolute;right:14px;bottom:12px;font-size:12px;color:var(--mute)}
+.stage{position:relative;aspect-ratio:4/5;max-height:72vh;border-radius:28px;overflow:hidden;background:radial-gradient(90% 60% at 50% 38%,color-mix(in srgb,var(--rose) 16%,var(--g1)),var(--g2) 78%);touch-action:none;box-shadow:inset 0 0 0 1px var(--line)}
+.stage::after{content:"";position:absolute;left:12%;right:12%;bottom:6%;height:14%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--rose) 28%,transparent),transparent);pointer-events:none}
+.stage canvas{display:block;width:100%;height:100%;position:relative;z-index:1}
+.chip{position:absolute;left:14px;top:14px;z-index:2;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.35);backdrop-filter:blur(6px);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.hint{position:absolute;right:14px;bottom:12px;z-index:2;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.3);color:var(--ink)}
 .hero h1{font-size:clamp(40px,6vw,56px)}
-.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:20px 0 14px}
-.stat{padding:14px 16px;border-radius:18px;background:var(--panel)}
-.stat b{display:block;font:600 34px/1 "Cormorant Garamond",serif;color:var(--rose)}
-.stat span{font-size:13px;color:var(--mute)}
-.stat.wide{grid-column:span 2;display:flex;justify-content:space-between;align-items:baseline}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--rose)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0 14px}
+.stat{position:relative;padding:14px 16px 12px;border-radius:18px;background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line)}
+.stat span{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.stat b{display:block;margin-top:6px;font:600 34px/1 "Cormorant Garamond",serif;color:var(--ink)}
+.stat em{display:block;min-height:18px;margin-top:4px;font-style:normal;font-size:12px;font-weight:700;color:var(--mute)}
+.stat em.up{color:var(--rose)}.stat em.down{color:var(--ok)}
+.stat.wide{grid-column:span 2}
+.whrline{display:flex;align-items:center;gap:10px;margin-top:6px}
+.whrline b{margin:0}.whrline i{flex:1;border-top:2px dotted var(--line)}
+.tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:800;letter-spacing:.08em;background:rgba(251,245,242,.14);color:var(--ink)}
+.tag.latest{background:var(--rose);color:var(--btnInk)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.first{padding:22px;border-radius:22px;background:var(--panel);border:1px solid var(--line);margin:16px 0}
+.first ol{margin:10px 0 0;padding-left:20px;color:var(--mute)}.first li{margin-bottom:6px}
 </style>
 <style>.backapp{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:calc(env(safe-area-inset-top,0px) + 6px);color:var(--rose);font-weight:600;text-decoration:none}</style>
 <nav class="wrap"><a class="backapp" id="backapp" href="/dashboard">‹ Back to the app</a></nav>
 <header class="wrap hero">
-  <div class="stage" id="stage"><canvas id="three"></canvas><span class="chip" id="chip">Sample</span><span class="hint">Drag to turn</span></div>
+  <div class="stage" id="stage"><canvas id="three"></canvas><span class="chip" id="chip">Example</span><span class="hint">360° · drag to turn</span></div>
   <div>
-    <h1>Body scan</h1>
-    <p class="muted">Turn in place in front of your phone. You get a 3D model of your body and your measurements. A test version for <span id="bname">Eden Strong</span>.</p>
-    <div class="stats">
-      <div class="stat"><b id="m-chest">–</b><span>Chest</span></div>
-      <div class="stat"><b id="m-waist">–</b><span>Waist</span></div>
-      <div class="stat"><b id="m-hips">–</b><span>Hips</span></div>
-      <div class="stat"><b id="m-thigh">–</b><span>Thigh</span></div>
-      <div class="stat wide"><span>Waist-to-hip ratio</span><b id="m-whr">–</b></div>
+    <div class="eyebrow" id="when">Body scan</div>
+    <h1 id="htitle">Body scan</h1>
+    <div id="firsttime">
+      <p class="muted">Turn in place in front of your phone and get a 3D model of your body with your measurements. Your photos stay on your phone.</p>
+      <div class="first"><b>How it works</b><ol><li>Prop your phone up at waist height.</li><li>Step back and turn slowly when it tells you to.</li><li>Get your 3D model and your chest, waist, hip and thigh measurements.</li></ol></div>
     </div>
-    <div class="row"><button class="btn" id="newscan">New scan</button><button class="btn ghost" id="copy" disabled>Copy measurements</button></div>
+    <div id="results" hidden>
+      <div class="stats">
+        <div class="stat"><span>Chest</span><b id="m-chest">–</b><em id="d-chest"></em></div>
+        <div class="stat"><span>Waist</span><b id="m-waist">–</b><em id="d-waist"></em></div>
+        <div class="stat"><span>Hips</span><b id="m-hips">–</b><em id="d-hips"></em></div>
+        <div class="stat"><span>Thigh</span><b id="m-thigh">–</b><em id="d-thigh"></em></div>
+        <div class="stat wide"><span>Waist-to-hip ratio</span><div class="whrline" id="whrline"><b id="m-whr">–</b></div></div>
+      </div>
+    </div>
+    <div class="row"><button class="btn" id="newscan">Start your first scan</button><button class="btn ghost" id="copy" hidden>Copy measurements</button></div>
     <p class="small" id="status">Estimates from photos. Check them against a tape measure while we tune it.</p>
   </div>
 </header>
 
 <style>
-.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;padding-block:30px}
-@media(max-width:820px){.cmp{grid-template-columns:minmax(0,1fr)}}
-.cmp h2{font-size:36px;margin-bottom:12px}
+.cmp{padding-block:26px 40px}
+.cmp h2{font-size:36px;margin-bottom:6px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.pair figure{position:relative;margin:0;border-radius:22px;overflow:hidden;background:radial-gradient(90% 60% at 50% 40%,color-mix(in srgb,var(--rose) 14%,var(--g1)),var(--g2) 80%);aspect-ratio:3/5;box-shadow:inset 0 0 0 1px var(--line)}
+.pair img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.pair figcaption{position:absolute;left:10px;right:10px;bottom:10px;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600}
+.pair .none{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;font-size:13px;color:var(--mute)}
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:20px}
+@media(max-width:820px){.cgrid{grid-template-columns:minmax(0,1fr)}}
 .seg{display:inline-flex;padding:4px;border-radius:999px;background:var(--panel);gap:4px}
 .seg button{min-height:40px;padding:0 16px;border-radius:999px;border:0;background:transparent;cursor:pointer;font-weight:600;color:var(--mute)}
 .seg button.on{background:var(--panel2);color:var(--ink)}
 .outl{margin-top:12px;border-radius:24px;background:radial-gradient(100% 70% at 50% 30%,var(--g1),var(--g2));aspect-ratio:3/4;max-height:70vh;width:100%}
 .legend{display:flex;justify-content:space-between;margin-top:10px;font-size:14px}
 .legend i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
-.pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:8px 0 14px}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:8px 0 6px}
 .pick label{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
 select{min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--panel);padding:0 12px}
-.ratio{padding:18px;border-radius:20px;background:var(--panel)}
+.ratio{padding:18px;border-radius:20px;background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line)}
+.ratio .lbl{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
 .ratio .line{display:flex;align-items:center;gap:10px;margin-top:10px}
 .ratio .line b{font:600 32px/1 "Cormorant Garamond",serif}
 .ratio .dots{flex:1;border-top:2px dotted var(--line)}
@@ -91,25 +114,40 @@ select{min-height:46px;border-radius:14px;border:1px solid var(--line);backgroun
 table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
 th,td{padding:10px 6px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
 th{font-size:13px;font-weight:600;color:var(--mute)}
+.locked{display:flex;gap:14px;align-items:center;padding:18px;border-radius:22px;background:var(--panel);border:1px dashed var(--line);margin-top:12px;color:var(--ink)}
+.locked svg{flex:none;color:var(--rose)}
 </style>
-<section class="wrap cmp" id="compare">
-  <div>
-    <h2>Compare scans</h2>
-    <div class="seg" role="tablist" aria-label="View"><button class="on" data-v="side">Side</button><button data-v="front">Front</button></div>
-    <svg class="outl" id="outl" viewBox="0 0 300 400" role="img" aria-label="Body outlines from two scans"></svg>
-    <div class="legend"><span><i style="background:#F3EAE4"></i><span id="lgA">First</span></span><span><i style="background:var(--rose)"></i><span id="lgB">Latest</span></span></div>
+<section class="wrap cmp" id="compare" hidden>
+  <div class="eyebrow">Progress</div>
+  <h2>Compare scans</h2>
+  <div id="cmplocked" class="locked" hidden>
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="13" y="18" width="14" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 18v-3a4.5 4.5 0 0 1 9 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    <div><b>Unlocks after your second scan</b><div class="small">Scan again in a few weeks to see your first and latest side by side.</div></div>
   </div>
-  <div>
+  <div id="cmpbody" hidden>
     <div class="pick">
       <label>First scan<select id="selA"></select></label>
       <label>Latest scan<select id="selB"></select></label>
     </div>
-    <div class="ratio">
-      <div>Waist-to-hip ratio</div>
-      <div class="line"><b id="rA">–</b><span class="dots"></span><span class="delta" id="rD"></span><span class="dots"></span><b id="rB" style="color:var(--rose)">–</b></div>
+    <div class="pair">
+      <figure id="figA"><img id="imgA" alt="3D model from the first scan"><span class="none" id="noA" hidden>This scan's 3D model wasn't saved. Scans from now on keep it.</span><figcaption><span class="tag">FIRST</span><span id="capA"></span></figcaption></figure>
+      <figure id="figB"><img id="imgB" alt="3D model from the latest scan"><span class="none" id="noB" hidden>This scan's 3D model wasn't saved. Scans from now on keep it.</span><figcaption><span class="tag latest">LATEST</span><span id="capB"></span></figcaption></figure>
     </div>
-    <table><thead><tr><th></th><th>First</th><th>Latest</th><th>Change</th></tr></thead><tbody id="chg"></tbody></table>
-    <p class="small" id="cmpnote">Sample scans shown until you have two of your own. Scans are saved on this phone only.</p>
+    <div class="cgrid">
+      <div>
+        <div class="seg" role="tablist" aria-label="View"><button class="on" data-v="side">Side</button><button data-v="front">Front</button></div>
+        <svg class="outl" id="outl" viewBox="0 0 300 400" role="img" aria-label="Body outlines from two scans"></svg>
+        <div class="legend"><span><i style="background:#F3EAE4"></i><span id="lgA">First</span></span><span><i style="background:var(--rose)"></i><span id="lgB">Latest</span></span></div>
+      </div>
+      <div>
+        <div class="ratio">
+          <div class="lbl">Waist-to-hip ratio</div>
+          <div class="line"><b id="rA">–</b><span class="dots"></span><span class="delta" id="rD"></span><span class="dots"></span><b id="rB" style="color:var(--rose)">–</b></div>
+        </div>
+        <table><thead><tr><th></th><th>First</th><th>Latest</th><th>Change</th></tr></thead><tbody id="chg"></tbody></table>
+        <p class="small">Scans are saved on this phone only.</p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -122,27 +160,33 @@ th{font-size:13px;font-weight:600;color:var(--mute)}
 .fs{max-width:520px;margin:0 auto;padding:6px 18px 40px;display:flex;flex-direction:column;gap:16px}
 .card{padding:18px;border-radius:22px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
 .modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.modecard{padding:16px;border-radius:24px;background:radial-gradient(90% 70% at 50% 40%,color-mix(in srgb,var(--rose) 12%,var(--panel2)),rgba(0,0,0,.3));border:1px solid var(--line)}
+.modecard .lbl{text-align:center;font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--mute);margin-bottom:10px}
 .gh{font-size:36px}.center{text-align:center}
 .prog.top{max-width:520px;margin:0 auto 4px;width:calc(100% - 36px)}
 .tips{margin:0;padding-left:18px;color:var(--mute)}.tips li{margin-bottom:8px}.tips b{color:var(--ink)}
 .scene{width:100%;height:auto;border-radius:20px;background:rgba(0,0,0,.25)}
-.mode{padding:14px 10px;border-radius:18px;border:2px solid transparent;background:var(--panel2);cursor:pointer;text-align:left}
+.mode{position:relative;padding:14px 10px 12px;border-radius:16px;border:2px solid var(--line);background:rgba(0,0,0,.25);cursor:pointer;text-align:left}
+.mode.on::before{content:"\2713";position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--rose);color:var(--btnInk);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .mode b{display:block;font-size:16px}.mode span{font-size:12px;color:var(--mute)}
-.mode.on{border-color:var(--rose)}
+.mode.on{border-color:var(--rose);background:color-mix(in srgb,var(--rose) 12%,transparent)}
 .dial{position:relative;display:flex;justify-content:center;padding-top:6px}
 .dial img{height:340px;width:auto;position:relative;z-index:1}
 .dial svg{position:absolute;bottom:-6px;width:280px}
 .hgt{display:flex;gap:10px}.hgt select{flex:1}
 .step{font-size:13px;font-weight:700;color:var(--rose);letter-spacing:.02em}
-.angle{display:flex;align-items:center;gap:16px}
-.angle b{font:600 52px/1 "Cormorant Garamond",serif;min-width:96px}
-.angle .ph{width:46px;height:78px;border-radius:10px;border:3px solid var(--mute);transition:transform .2s}
-.angle.ok b{color:var(--ok)}.angle.ok .ph{border-color:var(--ok)}
+.angle{display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px 0}
+.angle .frame{position:relative;width:150px;height:230px;border:2px dashed rgba(251,245,242,.35);border-radius:22px;display:flex;align-items:center;justify-content:center;perspective:500px;transition:border-color .2s,box-shadow .2s}
+.angle.ok .frame{border-color:var(--ok);border-style:solid;box-shadow:0 0 24px rgba(127,208,138,.35)}
+.angle .degtxt{text-align:center;max-width:300px}
+.angle b{font:600 64px/1 "Cormorant Garamond",serif;text-align:center}
+.angle .ph{width:96px;height:180px;border-radius:18px;background:linear-gradient(160deg,#F7EEF2,#CDBAC6);box-shadow:0 10px 26px rgba(0,0,0,.5),inset 0 0 0 5px #2A2A2A;transition:transform .2s;transform:rotateX(55deg)}
+.angle.ok b{color:var(--ok)}
 .go{align-self:center;width:180px;height:180px;border-radius:50%;border:16px solid var(--soft);background:var(--rose);color:var(--btnInk);font:700 20px/1.2 Montserrat,sans-serif;cursor:pointer;background-clip:padding-box}
 .go:disabled{opacity:.4}
 .up{position:relative;align-self:center;color:var(--rose);font-weight:600;padding:10px}.up input{position:absolute;inset:0;opacity:0;cursor:pointer}
-.cam{position:relative;width:100%;aspect-ratio:9/16;max-height:72vh;border-radius:26px;overflow:hidden;background:#000;border:6px solid var(--bad);box-shadow:0 0 28px rgba(232,116,106,.45);transition:border-color .2s,box-shadow .2s}
-.cam.ok{border-color:var(--ok);box-shadow:0 0 28px rgba(127,208,138,.5)}
+.cam{position:relative;width:100%;aspect-ratio:9/16;max-height:72vh;border-radius:26px;overflow:hidden;background:#000;border:8px solid var(--bad);box-shadow:0 0 34px rgba(232,116,106,.55),inset 0 0 26px rgba(232,116,106,.35);transition:border-color .2s,box-shadow .2s}
+.cam.ok{border-color:var(--ok);box-shadow:0 0 34px rgba(127,208,138,.6),inset 0 0 26px rgba(127,208,138,.4)}
 .cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 .cam .ghost{position:absolute;inset:6% 0 3%;margin:auto;height:91%;opacity:.28;pointer-events:none}
 .cam .big{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 88px/1 "Cormorant Garamond",serif;text-shadow:0 2px 14px rgba(0,0,0,.6)}
@@ -169,12 +213,13 @@ th{font-size:13px;font-weight:600;color:var(--mute)}
   <div class="prog top" aria-hidden="true"><i id="stepbar"></i></div>
   <div class="fs" id="g1">
     <div class="step" id="sn1"></div><h2 class="gh">How detailed?</h2>
+    <div class="modecard"><div class="lbl">SCAN MODE</div>
     <div class="modes" role="radiogroup" aria-label="Scan type">
       <button class="mode" data-n="2" role="radio"><b>Quick</b><span>2 angles</span></button>
       <button class="mode" data-n="4" role="radio"><b>Standard</b><span>4 angles</span></button>
       <button class="mode on" data-n="12" role="radio"><b>Detailed</b><span>12 angles, most accurate</span></button>
     </div>
-    <div class="dial"><img id="person" alt="A person standing with arms slightly out"><svg id="dialsvg" viewBox="0 0 280 70" aria-hidden="true"></svg></div>
+    <div class="dial"><img id="person" alt="A person standing with arms slightly out"><svg id="dialsvg" viewBox="0 0 280 70" aria-hidden="true"></svg></div></div>
     <p class="muted center" id="modehint"></p>
     <button class="btn" data-next>Continue</button>
   </div>
@@ -199,7 +244,7 @@ th{font-size:13px;font-weight:600;color:var(--mute)}
   <div class="fs" id="g4" hidden>
     <div class="step"></div><h2 class="gh">Phone angle</h2>
     <p class="muted">Stand your phone up the way you'll use it. The number should be close to zero.</p>
-    <div class="angle" id="angle"><span class="ph" id="ph"></span><div><b id="deg">–</b><div class="small" id="degtxt">Tap Check angle to start.</div></div></div>
+    <div class="angle" id="angle"><b id="deg">–°</b><div class="frame"><span class="ph" id="ph"></span></div><div class="small degtxt" id="degtxt">Tap Check angle, then hold your phone upright until it sits inside the lines and turns green.</div></div>
     <button class="btn ghost" id="chkangle">Check angle</button>
     <button class="btn" data-next>Continue</button>
   </div>
@@ -255,7 +300,7 @@ $('inch').innerHTML=[...Array(12).keys()].map(i=>`<option value="${i}">${i} in</
 $('ft').value=prefs.ft??5;$('inch').value=prefs.inch??5;
 const T=window.SCAN_THEME,MEN=window.SCAN_BRAND==='men';
 const hex=c=>parseInt((c||'#E7A88F').slice(1),16);
-$('bname').textContent=T.name;
+
 // the guide figure: a man for Fidoryn, a woman otherwise
 const FIG={male:MEN},MODEL_H=MEN?178:165;
 const heightCm=()=>(+$('ft').value*12+ +$('inch').value)*CM_IN;
@@ -325,21 +370,38 @@ function meshOf(run){const pos=[],idx=[];
     if(j)for(let q=0;q<SEG;q++){const a=(j-1)*SEG+q,b=(j-1)*SEG+(q+1)%SEG,c=j*SEG+q,d=j*SEG+(q+1)%SEG;idx.push(a,c,b,b,c,d)}});
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();return geo}
 function wireOf(run){const pts=[];
-  run.forEach((g,j)=>{if(j%4===0)for(let q=0;q<SEG;q++){const a=ringPt(g,q/SEG*PI2),b=ringPt(g,(q+1)/SEG*PI2);pts.push(a[0]/100,g.y/100,a[1]/100,b[0]/100,g.y/100,b[1]/100)}
-    if(j)for(let q=0;q<SEG;q+=2){const p=run[j-1],a=ringPt(p,q/SEG*PI2),b=ringPt(g,q/SEG*PI2);pts.push(a[0]/100,p.y/100,a[1]/100,b[0]/100,g.y/100,b[1]/100)}});
+  run.forEach((g,j)=>{if(j%2===0)for(let q=0;q<SEG;q++){const a=ringPt(g,q/SEG*PI2),b=ringPt(g,(q+1)/SEG*PI2);pts.push(a[0]/100,g.y/100,a[1]/100,b[0]/100,g.y/100,b[1]/100)}
+    if(j)for(let q=0;q<SEG;q++){const p=run[j-1],a=ringPt(p,q/SEG*PI2),b=ringPt(g,q/SEG*PI2);pts.push(a[0]/100,p.y/100,a[1]/100,b[0]/100,g.y/100,b[1]/100)}});
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));return geo}
-const fillMat=new THREE.MeshBasicMaterial({color:new THREE.Color(T.g2||'#0D2419').offsetHSL(0,0,.03),polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
-const wireMat=new THREE.LineBasicMaterial({color:hex(T.rose),transparent:true,opacity:.85});
+// Dark body with a glowing rim (brighter where the surface turns away from you), like body-scan apps
+const rimMat=()=>new THREE.ShaderMaterial({uniforms:{base:{value:new THREE.Color(T.g2||'#0D2419').offsetHSL(0,0,.02)},rim:{value:new THREE.Color(hex(T.rose))}},
+  vertexShader:'varying vec3 vN;varying vec3 vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+  fragmentShader:'uniform vec3 base;uniform vec3 rim;varying vec3 vN;varying vec3 vV;void main(){float f=1.0-abs(dot(normalize(vN),normalize(vV)));f=pow(f,2.2);gl_FragColor=vec4(mix(base,rim,f*0.9)+rim*0.06,1.0);}',
+  side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+const fillMat=rimMat();
+const wireMat=new THREE.LineBasicMaterial({color:hex(T.rose),transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false});
+function groundRings(H){const g=new THREE.Group();for(const [r,o] of [[.36,.55],[.46,.3],[.58,.15]]){const pts=[];for(let q=0;q<=96;q++){const a=q/96*PI2;pts.push(new THREE.Vector3(Math.cos(a)*r*H/165,0,Math.sin(a)*r*.55*H/165))}
+  g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:hex(T.rose),transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false})))}return g}
 function show(slices,H,levels,chipText){
   scene.remove(group);group=new THREE.Group();scene.add(group);
   const tracks=tracksOf(slices);
   for(const k in tracks)for(const run of tracks[k]){if(run.length<3)continue;group.add(new THREE.Mesh(meshOf(run),fillMat));group.add(new THREE.LineSegments(wireOf(run),wireMat))}
+  group.add(groundRings(H));
   const body=(tracks.body||[]).flat();
   for(const yv of levels||[]){if(!body.length)break;const g=body.reduce((a,b)=>Math.abs(b.y-yv)<Math.abs(a.y-yv)?b:a);
     const pts=[];for(let q=0;q<=72;q++){const p=ringPt(g,q/72*PI2,.8);pts.push(new THREE.Vector3(p[0]/100,g.y/100,p[1]/100))}
-    group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xffffff})))}
+    group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.9})))}
   cy=H/200;dist=H/100*2.5;$('chip').textContent=chipText;
 }
+// a still picture of a scan's model, for the side-by-side compare
+let snapR=null;
+function snapshot(slices,H,w=360,h=600){
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  snapR=snapR||new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});snapR.setSize(w,h,false);snapR.setPixelRatio(1);
+  const sc=new THREE.Scene(),ca=new THREE.PerspectiveCamera(30,w/h,.1,50),g=new THREE.Group();
+  for(const runs of Object.values(tracksOf(slices)))for(const run of runs){if(run.length<3)continue;g.add(new THREE.Mesh(meshOf(run),fillMat));g.add(new THREE.LineSegments(wireOf(run),wireMat))}
+  g.add(groundRings(H));sc.add(g);const yy=H/200,d=H/100*2.3,a=.5;ca.position.set(Math.sin(a)*d,yy+.1,Math.cos(a)*d);ca.lookAt(0,yy,0);
+  snapR.render(sc,ca);c.getContext('2d').drawImage(snapR.domElement,0,0);return c.toDataURL('image/png')}
 // a solid, softly lit person for the guide pictures
 const personCache={};
 function personImage(view,w=360,h=640){
@@ -464,23 +526,39 @@ async function computeScan(shots,H,onStep){
 
 // ---------- showing results ----------
 const fmt=cm=>cm?(cm/CM_IN).toFixed(1)+'″':'–';
-const whr=m=>m.waist&&m.hips?(m.waist/m.hips).toFixed(2):'–';
-function showStats(m){for(const k of['chest','waist','hips','thigh'])$('m-'+k).textContent=fmt(m[k]);$('m-whr').textContent=whr(m)}
+const whr=m=>m&&m.waist&&m.hips?(m.waist/m.hips).toFixed(2):'–';
 const hist=()=>store.get('es-bodyscan-scans',[]);
-
-// ---------- compare ----------
-let view='side';
-const SAMPLE=[{id:'sB',d:'Sample, latest',n:12,H:MODEL_H,sample:true,shape:{waist:.97,hips:1.03,male:MEN}},{id:'sA',d:'Sample, first',n:12,H:MODEL_H,sample:true,shape:{waist:1.04,hips:1.0,male:MEN}}]; // newest first, like saved scans
-for(const s of SAMPLE){Object.assign(s,modelProfiles(s.H,s.shape));const a=s.shape,g=s.H/165;s.m=MEN?{chest:104,waist:ellipse(14.2*a.waist*g,11.2*a.waist*g),hips:ellipse(16.2*a.hips*g,11.4*a.hips*g),thigh:ellipse(8.4*a.hips*g,9.6*a.hips*g)}:{chest:96,waist:ellipse(12.7*a.waist,10.1*a.waist),hips:ellipse(17.5*a.hips,12.2*a.hips),thigh:ellipse(8.6*a.hips,10.4*a.hips)}}
-function scansForCompare(){const h=hist();return h.length>=2?h:SAMPLE}
-function fillSelects(){const list=scansForCompare(),opts=list.map((s,i)=>`<option value="${i}">${esc(s.d)}${s.n?' · '+s.n+' angles':''}</option>`).join('');
-  $('selA').innerHTML=opts;$('selB').innerHTML=opts;$('selA').value=list.length-1;$('selB').value=0;$('cmpnote').hidden=list!==SAMPLE;drawCompare()}
 const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// Keep each scan's 3D shape small enough to save on the phone: every other slice, one decimal
+const r1=v=>Math.round(v*10)/10;
+function pack(slices){return slices.filter((_,i)=>i%2===0).map(sl=>[r1(sl.y),sl.segs.map(g=>g.poly?[g.k,1,g.poly.map(q=>[r1(q[0]),r1(q[1])]),g.head?1:0]:[g.k,0,r1(g.x),r1(g.a),r1(g.b),r1(g.z||0)])])}
+function unpack(p){return (p||[]).map(([y,segs])=>({y,segs:segs.map(g=>g[1]?{k:g[0],poly:g[2],head:!!g[3]}:{k:g[0],x:g[2],a:g[3],b:g[4],z:g[5]})}))}
+function saveHist(h){h=h.slice(0,24);for(let i=8;i<h.length;i++)delete h[i].shape; // only the 8 newest keep their 3D shape
+  for(let tries=0;tries<6;tries++){try{localStorage.setItem('es-bodyscan-scans',JSON.stringify(h));return}catch(e){const j=h.findLastIndex(x=>x.shape);if(j<1)return;delete h[j].shape}}}
+function deltaTxt(a,b){if(!a||!b)return['',''];const d=(b-a)/CM_IN;if(Math.abs(d)<.05)return['No change',''];return[(d>0?'↑ ':'↓ ')+Math.abs(d).toFixed(1)+'″',d>0?'up':'down']}
+function showLatest(){
+  const h=hist(),L=h[0],P=h[1];
+  $('firsttime').hidden=!!L;$('results').hidden=!L;$('copy').hidden=!L;$('newscan').textContent=L?'New scan':'Start your first scan';
+  if(!L){$('when').textContent='Body scan';$('htitle').textContent='Body scan';show(modelSlices(MODEL_H,FIG),MODEL_H,null,'Example');$('compare').hidden=true;return}
+  $('when').textContent='Latest scan · '+L.d;$('htitle').textContent='My body';
+  for(const k of['chest','waist','hips','thigh']){$('m-'+k).textContent=fmt(L.m[k]);const[t,c]=P?deltaTxt(P.m[k],L.m[k]):['',''];const e=$('d-'+k);e.textContent=t?t+' since '+P.d:'';e.className=c}
+  $('whrline').innerHTML=P?`<b>${whr(P.m)}</b><i></i><span class="delta">${(()=>{const d=whr(L.m)-whr(P.m);return isNaN(d)?'':(d>0?'↑ ':d<0?'↓ ':'')+Math.abs(d).toFixed(2)})()}</span><i></i><b style="color:var(--rose)">${whr(L.m)}</b>`:`<b>${whr(L.m)}</b>`;
+  if(L.shape){show(unpack(L.shape),L.H,L.levels,'Your scan · '+L.d)}
+  else{scene.remove(group);group=new THREE.Group();scene.add(group);$('chip').textContent='3D model not saved for this scan'}
+  window.__M=L.m;$('status').textContent=`Built from ${L.n} photos. Check against a tape measure while we tune it.`;
+  $('compare').hidden=false;const two=h.length>=2;$('cmplocked').hidden=two;$('cmpbody').hidden=!two;if(two)fillSelects()}
+
+// ---------- compare (your own scans only, once you have two) ----------
+let view='side';const snaps={};
+function fillSelects(){const list=hist(),opts=list.map((s,i)=>`<option value="${i}">${esc(s.d)}${s.n?' · '+s.n+' angles':''}</option>`).join('');
+  $('selA').innerHTML=opts;$('selB').innerHTML=opts;$('selA').value=list.length-1;$('selB').value=0;drawCompare()}
 function outlinePath(s,key,sx,ox,sy){const pts=s[key];if(!pts||!pts.length)return'';const H=s.H;
   const fwd=pts.map(p=>`${(ox+p[2]*sx).toFixed(1)},${(p[0]*H*sy).toFixed(1)}`),back=pts.slice().reverse().map(p=>`${(ox+p[1]*sx).toFixed(1)},${(p[0]*H*sy).toFixed(1)}`);
   return 'M'+fwd.join('L')+'L'+back.join('L')+'Z'}
+function figure(rec,img,none,cap){cap.textContent=rec.d;if(rec.shape){try{img.src=snaps[rec.id]=snaps[rec.id]||snapshot(unpack(rec.shape),rec.H);img.hidden=false;none.hidden=true;return}catch(e){}}img.hidden=true;none.hidden=false}
 function drawCompare(){
-  const list=scansForCompare(),A=list[$('selA').value]||list[0],B=list[$('selB').value]||list[list.length-1];
+  const list=hist();if(list.length<2)return;const A=list[$('selA').value]||list[list.length-1],B=list[$('selB').value]||list[0];
+  figure(A,$('imgA'),$('noA'),$('capA'));figure(B,$('imgB'),$('noB'),$('capB'));
   const H=Math.max(A.H,B.H),sy=380/H,sx=sy,ox=150,top=10;
   $('outl').innerHTML=`<defs><filter id="glow" x="-20%" y="-5%" width="140%" height="110%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
   <g transform="translate(0,${top})" fill="none" stroke-width="2.2" stroke-linejoin="round" filter="url(#glow)">
@@ -490,7 +568,7 @@ function drawCompare(){
   const ra=whr(A.m),rb=whr(B.m);$('rA').textContent=ra;$('rB').textContent=rb;
   const dr=ra!=='–'&&rb!=='–'?(rb-ra):null;$('rD').textContent=dr==null?'':(dr>0?'↑ ':dr<0?'↓ ':'')+Math.abs(dr).toFixed(2);
   $('chg').innerHTML=['chest','waist','hips','thigh'].map(k=>{const a=A.m[k],b=B.m[k],d=a&&b?(b-a)/CM_IN:null;
-    return `<tr><td>${k[0].toUpperCase()+k.slice(1)}</td><td>${fmt(a)}</td><td>${fmt(b)}</td><td class="delta">${d==null?'–':(d>0?'+':'')+d.toFixed(1)+'″'}</td></tr>`}).join('');
+    return `<tr><td>${k[0].toUpperCase()+k.slice(1)}</td><td>${fmt(a)}</td><td>${fmt(b)}</td><td class="delta">${d==null?'–':Math.abs(d)<.05?'0.0″':(d>0?'+':'−')+Math.abs(d).toFixed(1)+'″'}</td></tr>`}).join('');
 }
 for(const b of document.querySelectorAll('.seg button'))b.addEventListener('click',()=>{view=b.dataset.v;for(const o of document.querySelectorAll('.seg button'))o.classList.toggle('on',o===b);drawCompare()});
 $('selA').addEventListener('change',drawCompare);$('selB').addEventListener('change',drawCompare);
@@ -513,7 +591,7 @@ $('newscan').addEventListener('click',()=>{$('flow').hidden=false;flowStep('g1')
 $('close').addEventListener('click',stopAll);
 // phone angle: upright is beta ≈ 90°
 let angleOn=false;
-function onTilt(e){if(e.beta==null)return;const tilt=Math.round(Math.abs(90-Math.abs(e.beta)));$('deg').textContent=tilt+'°';const ok=tilt<=5;$('angle').classList.toggle('ok',ok);$('ph').style.transform=`rotateX(${Math.min(80,tilt)}deg)`;$('degtxt').textContent=ok?'Straight up. Good.':'Stand the phone straighter until this turns green.'}
+function onTilt(e){if(e.beta==null)return;const tilt=Math.round(Math.abs(90-Math.abs(e.beta)));$('deg').textContent=tilt+'°';const ok=tilt<=5;$('angle').classList.toggle('ok',ok);$('ph').style.transform=`rotateX(${Math.min(80,tilt)}deg)`;$('degtxt').textContent=ok?'Straight up. Good.':'Hold your phone upright until it sits inside the lines and turns green.'}
 $('chkangle').addEventListener('click',async()=>{try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted')throw 0}
   if(!angleOn){addEventListener('deviceorientation',onTilt);angleOn=true}$('degtxt').textContent='Stand the phone up the way you will use it.'}catch(e){$('degtxt').textContent='This phone didn\'t share its angle. Just make sure it stands straight up.'}});
 let muted=false,lastSaid='',lastAt=0;
@@ -622,22 +700,19 @@ async function process(){
   let res;try{res=await computeScan(shots,H,(k,n)=>{$('pmsg').textContent=`Finding you in photo ${k} of ${n}…`;$('pbar').style.width=(5+90*k/n)+'%'})}
   catch(e){$('pmsg').textContent=e.message==='nobody'?'Couldn\'t find a whole person in one of the photos. Try again with your head and feet in the frame.':'Something went wrong: '+e.message;return}
   $('pbar').style.width='100%';
-  const rec={id:Date.now().toString(36),d:new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}),n:shots.length,H:Math.round(H),m:Object.fromEntries(Object.entries(res.m).map(([k,v])=>[k,+v.toFixed(1)])),side:res.side,front:res.front};
-  const h=hist();h.unshift(rec);store.set('es-bodyscan-scans',h.slice(0,24));
-  show(res.slices,H,res.levels,'Your scan · '+rec.d);showStats(res.m);window.__M=res.m;$('copy').disabled=false;
-  $('status').textContent=`Built from ${shots.length} photos. Check against a tape measure while we tune it.`;
-  fillSelects();setTimeout(()=>{$('flow').hidden=true},700);
+  const rec={id:Date.now().toString(36),d:new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}),n:shots.length,H:Math.round(H),m:Object.fromEntries(Object.entries(res.m).map(([k,v])=>[k,+v.toFixed(1)])),side:res.side,front:res.front,shape:pack(res.slices),levels:res.levels.map(r1)};
+  const h=hist();h.unshift(rec);saveHist(h);
+  showLatest();show(res.slices,H,res.levels,'Your scan · '+rec.d);
+  setTimeout(()=>{$('flow').hidden=true;scrollTo(0,0)},700);
 }
 $('copy').addEventListener('click',async()=>{const M=window.__M;if(!M)return;const t=['chest','waist','hips','thigh'].map(k=>`${k[0].toUpperCase()+k.slice(1)}: ${(M[k]/CM_IN).toFixed(1)} in`).join('\n')+`\nWaist-to-hip: ${whr(M)}`;
   try{await navigator.clipboard.writeText(t);$('status').textContent='Measurements copied.'}catch(e){$('status').textContent=t}});
 
 // ---------- start ----------
 size();
-const last=hist()[0];
-if(last&&last.side){show(modelSlices(last.H,FIG),last.H,null,'Sample');showStats(last.m);$('chip').textContent='Sample shape · your last numbers'}
-else show(modelSlices(MODEL_H,FIG),MODEL_H,null,'Sample');
+showLatest();
 try{$('person').src=personImage('three');$('ghost').src=personImage('front');$('poseimg').src=personImage('front');$('sceneP').setAttribute('href',personImage('side'))}catch(e){}
-fillSelects();dial();
+dial();
 }
 </script>
 </body>

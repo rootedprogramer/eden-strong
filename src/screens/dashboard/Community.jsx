@@ -9,6 +9,8 @@ export default function Community() {
   const [loading, setLoading] = useState(true);
   const [newPost, setNewPost] = useState('');
   const [userId, setUserId] = useState(null);
+  const [error, setError] = useState('');
+  const [posting, setPosting] = useState(false);
 
   const load = async () => {
     const { data: userData } = await supabase.auth.getUser();
@@ -27,14 +29,21 @@ export default function Community() {
 
   const submitPost = async (e) => {
     e.preventDefault();
-    if (!newPost.trim() || !userId) return;
-    const { data: profile } = await supabase.from('user_profiles').select('name').eq('id', userId).single();
-    await supabase.from('community_posts').insert({
+    if (!newPost.trim() || !userId || posting) return;
+    setPosting(true);
+    setError('');
+    const { data: profile } = await supabase.from('user_profiles').select('name').eq('id', userId).maybeSingle();
+    const { error: err } = await supabase.from('community_posts').insert({
       user_id: userId,
       author_name: profile?.name || 'Anonymous',
       content: newPost.trim(),
       edition: edition.id,
     });
+    setPosting(false);
+    if (err) {
+      setError('Your post didn’t go through. Check your connection and try again.');
+      return;
+    }
     setNewPost('');
     load();
   };
@@ -79,6 +88,7 @@ export default function Community() {
         >
           Post
         </button>
+        {error && <div role="alert" style={{ fontFamily: FONTS.body, fontSize: 13, color: '#B4533F' }}>{error}</div>}
       </form>
 
       <div style={{ marginTop: 28, display: 'flex', flexDirection: 'column', gap: 14 }}>
