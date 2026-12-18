@@ -122,6 +122,8 @@ export const BRAND_ART = {
     days: { legs: ES + 'day-lower.jpg', push: ES + 'day-upper.jpg', pull: ES + 'day-upper.jpg', rest: ES + 'day-rest.jpg', recovery: ES + 'day-recovery.jpg' },
     // Day photos with their title built in: shown whole, never cropped
     daysWithText: true,
+    // Week card backgrounds (1200 x 400): week 1 uses the first, and so on, repeating after 12
+    weeks: Array.from({ length: 12 }, (_, i) => `${ES}weeks/week-${String(i + 1).padStart(2, '0')}.webp`),
     splits: [ES + 'grace-and-strength.jpg', ES + 'power-and-purpose.jpg', ES + 'back-and-resilience.jpg', ES + 'discipline.jpg'],
     tiles: {
       programs: ES + 'tile-fitness.jpg',
