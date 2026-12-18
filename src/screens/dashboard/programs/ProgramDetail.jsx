@@ -181,7 +181,14 @@ export default function ProgramDetail() {
                       overflow: 'hidden',
                     }}
                   >
-                    <CardArt kind="program" size={160} opacity={0.16} />
+                    {art.weeks?.length ? (
+                      <>
+                        <img src={art.weeks[(week - 1) % art.weeks.length]} alt="" loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'right center' }} />
+                        <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(20,30,24,.55) 0%, rgba(20,30,24,.15) 55%, rgba(20,30,24,0) 100%)' }} />
+                      </>
+                    ) : (
+                      <CardArt kind="program" size={160} opacity={0.16} />
+                    )}
                     <div style={{ position: 'absolute', left: 20, bottom: 16, fontFamily: FONTS.display, fontSize: 32, fontWeight: 500, color: '#fff' }}>
                       Week {week}
                     </div>

@@ -8,7 +8,25 @@ import { currentBrand } from '../components/Garden';
 const PHOTOS = [
   [/chest[- ]supported/i, null], // different move from the single-arm row photo
   [/goblet squat/i, '/exercises/goblet-squat.jpg'],
-  [/floor press/i, '/exercises/dumbbell-floor-press.jpg'],
+  [/^(?!.*(jump|bulgarian|booty|machine)).*split squat/i, '/exercises/dumbbell-split-squat.jpg'],
+  [/^(?!.*(jump|curtsy|lateral|machine)).*lunge/i, '/exercises/dumbbell-lunge.jpg'],
+  [/march(ing)? (hip lift|glute bridge|bridge)|glute bridge march/i, '/exercises/glute-bridge-march.jpg'],
+  [/single[- ]leg (glute bridge|hip (lift|bridge))/i, '/exercises/single-leg-glute-bridge.jpg'],
+  [/march(ing)? in place|knee lift|high knee/i, '/exercises/march-in-place.jpg'],
+  [/(lateral|side) leg swing|leg swings?.*side/i, '/exercises/leg-swings-side.jpg'],
+  [/leg swing/i, '/exercises/leg-swings-front.jpg'],
+  [/lateral (band )?walk|band(ed)? walk|monster walk|band(ed)?.*abduct/i, '/exercises/mini-band-lateral-walk.jpg'],
+  [/side[- ]lying.*(abduct|leg raise)|clamshell|\bclams?\b/i, '/exercises/side-lying-hip-abduction.jpg'],
+  [/step[- ]?ups?\b/i, '/exercises/dumbbell-step-up.jpg'],
+  [/frog pump/i, '/exercises/frog-pump.jpg'],
+  [/bear (hold|plank)|bear crawl hold/i, '/exercises/bear-hold.jpg'],
+  [/reverse crunch/i, '/exercises/reverse-crunch.jpg'],
+  [/happy baby/i, '/exercises/happy-baby.jpg'],
+  [/butterfly stretch/i, '/exercises/butterfly-stretch.jpg'],
+  [/^(?!.*(seated|machine|barbell)).*(shoulder|overhead) press/i, '/exercises/dumbbell-shoulder-press.jpg'],
+  [/^(?!.*single)(?:.*\b(rdl|romanian))/i, '/exercises/dumbbell-rdl.jpg'],
+  [/^(?!.*(machine|mat|floor|incline|barbell|close))(?=.*(db|dumbbell|alternating|single to double)).*(bench|chest) press|dumbbell bench/i, '/exercises/dumbbell-bench-press.jpg'],
+  [/floor press|chest press from (mat|floor)/i, '/exercises/dumbbell-floor-press.jpg'],
   [/hip thrust/i, '/exercises/hip-thrust.jpg'],
   [/bicycle/i, '/exercises/bicycle-crunch.jpg'],
   [/leg press/i, '/exercises/leg-press.jpg'],
@@ -19,6 +37,7 @@ const PHOTOS = [
   [/cable row/i, '/exercises/seated-cable-row.jpg'],
   [/seated row|machine row/i, '/exercises/seated-row-machine.jpg'],
   [/(single|one)[- ]arm.*row|\b(db|dumbbell) row/i, '/exercises/single-arm-dumbbell-row.jpg'],
+  [/^(?!.*(single|one[- ]arm|upright|cable|machine|seated|chest))(?=.*(bent[- ]?over|two[- ]arm|double[- ]arm|supinated|db|dumbbell)).*\brow/i, '/exercises/dumbbell-bent-over-row.jpg'],
 ];
 
 export function photoFor(name) {
