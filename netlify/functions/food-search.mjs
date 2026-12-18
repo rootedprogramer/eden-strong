@@ -6,7 +6,7 @@
 // key, or if USDA has no results, it falls back to Open Food Facts.
 //
 // Every result comes back in the same shape:
-//   { id, name, brand, per100: { calories, protein, carbs, fat },
+//   { id, name, brand, per100: { calories, protein, carbs, fat, fiber },
 //     servings: [{ label, grams }] }
 // Nutrition is per 100 g, so the app can scale it to any amount.
 
@@ -14,6 +14,7 @@ const KCAL = [1008, 2047, 2048]; // energy (kcal), including Atwater factors
 const PROTEIN = 1003;
 const FAT = 1004;
 const CARBS = 1005;
+const FIBER = 1079;
 
 const round = (n) => Math.round((Number(n) || 0) * 10) / 10;
 const titleCase = (s) =>
@@ -47,7 +48,7 @@ export function normalizeUsda(food) {
     id: `usda-${food.fdcId}`,
     name: food.brandName || food.brandOwner ? titleCase(food.description) : food.description,
     brand: food.brandName || food.brandOwner || null,
-    per100: { calories: round(calories), protein: round(pick(PROTEIN)), carbs: round(pick(CARBS)), fat: round(pick(FAT)) },
+    per100: { calories: round(calories), protein: round(pick(PROTEIN)), carbs: round(pick(CARBS)), fat: round(pick(FAT)), fiber: round(pick(FIBER)) },
     servings,
   };
 }
@@ -64,7 +65,7 @@ export function normalizeOff(p) {
     id: `off-${p.code || p._id || p.product_name}`,
     name: p.product_name,
     brand: (p.brands || '').split(',')[0].trim() || null,
-    per100: { calories: round(kcal), protein: round(n.proteins_100g), carbs: round(n.carbohydrates_100g), fat: round(n.fat_100g) },
+    per100: { calories: round(kcal), protein: round(n.proteins_100g), carbs: round(n.carbohydrates_100g), fat: round(n.fat_100g), fiber: round(n.fiber_100g) },
     servings,
   };
 }
