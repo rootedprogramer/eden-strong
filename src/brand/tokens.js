@@ -130,6 +130,8 @@ export const BRAND_ART = {
       nutrition: ES + 'tile-nutrition.jpg',
       mind: ES + 'tile-renew.jpg',
       glow: ES + 'tile-glow.jpg',
+      scan: ES + 'tile-scan.jpg',
+      learn: ES + 'tile-learn.jpg',
       community: ES + 'unbreakable.jpg',
       coaches: ES + 'foundation.jpg',
     },
