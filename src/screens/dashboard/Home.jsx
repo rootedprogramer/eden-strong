@@ -307,7 +307,7 @@ export default function DashboardHome() {
           .sort((a, b) => a.rank - b.rank)
           .map(({ t }) => t)
           .map((t) => (
-          <HomeTile key={t.id} {...t} image={t.image || art.tiles[t.id] || null} textInImage={!t.image && (art.tilesWithText || []).includes(t.id)} />
+          <HomeTile key={t.id} {...t} aspect={2.65} image={t.image || art.tiles[t.id] || null} textInImage={!t.image && (art.tilesWithText || []).includes(t.id)} />
         ))}
       </div>
 
