@@ -8,7 +8,11 @@ import { currentBrand } from '../components/Garden';
 const PHOTOS = [
   [/chest[- ]supported/i, null], // different move from the single-arm row photo
   [/goblet squat/i, '/exercises/goblet-squat.jpg'],
-  [/floor press/i, '/exercises/dumbbell-floor-press.jpg'],
+  [/^(?!.*(jump|curtsy|lateral|bulgarian|machine)).*(split squat|lunge)/i, '/exercises/dumbbell-lunge.jpg'],
+  [/^(?!.*(seated|machine|barbell)).*(shoulder|overhead) press/i, '/exercises/dumbbell-shoulder-press.jpg'],
+  [/^(?!.*single)(?:.*\b(rdl|romanian))/i, '/exercises/dumbbell-rdl.jpg'],
+  [/^(?!.*(machine|mat|floor|incline|barbell|close))(?=.*(db|dumbbell|alternating|single to double)).*(bench|chest) press|dumbbell bench/i, '/exercises/dumbbell-bench-press.jpg'],
+  [/floor press|chest press from (mat|floor)/i, '/exercises/dumbbell-floor-press.jpg'],
   [/hip thrust/i, '/exercises/hip-thrust.jpg'],
   [/bicycle/i, '/exercises/bicycle-crunch.jpg'],
   [/leg press/i, '/exercises/leg-press.jpg'],
@@ -19,6 +23,7 @@ const PHOTOS = [
   [/cable row/i, '/exercises/seated-cable-row.jpg'],
   [/seated row|machine row/i, '/exercises/seated-row-machine.jpg'],
   [/(single|one)[- ]arm.*row|\b(db|dumbbell) row/i, '/exercises/single-arm-dumbbell-row.jpg'],
+  [/^(?!.*(single|one[- ]arm|upright|cable|machine|seated|chest))(?=.*(bent[- ]?over|two[- ]arm|double[- ]arm|supinated|db|dumbbell)).*\brow/i, '/exercises/dumbbell-bent-over-row.jpg'],
 ];
 
 export function photoFor(name) {
