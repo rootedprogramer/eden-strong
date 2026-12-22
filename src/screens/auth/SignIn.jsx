@@ -56,7 +56,8 @@ export default function SignIn() {
           {loading ? 'Signing in…' : 'Sign in'}
         </button>
       </form>
-      <div style={{ marginTop: 20, fontFamily: FONTS.body, fontSize: 13, color: COLORS.mute }}>
+      <Link to="/reset-password" style={{ marginTop: 18, fontFamily: FONTS.body, fontSize: 13, color: COLORS.gold }}>Forgot password?</Link>
+      <div style={{ marginTop: 14, fontFamily: FONTS.body, fontSize: 13, color: COLORS.mute }}>
         New here? <Link to="/signup" style={{ color: COLORS.gold }}>Create an account</Link>
       </div>
     </div>
