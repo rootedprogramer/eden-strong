@@ -6,6 +6,7 @@
 //   customer.subscription.deleted
 // and copy its signing secret into STRIPE_WEBHOOK_SECRET.
 import { admin, json, stripe, verifyStripeSignature } from '../lib/stripe.mjs';
+import { sendOnce } from '../lib/email.mjs';
 
 async function saveSubscription(sub, fallbackUserId) {
   const userId = sub.metadata?.user_id || fallbackUserId;
@@ -22,7 +23,8 @@ async function saveSubscription(sub, fallbackUserId) {
     current_period_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
     updated_at: new Date().toISOString(),
   });
-  if (error) throw error;
+  // 23503: the account was deleted, so there's nothing left to update
+  if (error && error.code !== '23503') throw error;
 }
 
 export default async (req) => {
@@ -35,7 +37,14 @@ export default async (req) => {
   try {
     if (event.type === 'checkout.session.completed' && obj.mode === 'subscription' && obj.subscription) {
       const sub = await stripe(`subscriptions/${obj.subscription}`, null, 'GET');
-      await saveSubscription(sub, obj.client_reference_id || obj.metadata?.user_id);
+      const userId = obj.client_reference_id || obj.metadata?.user_id;
+      await saveSubscription(sub, userId);
+      // A failed email must never make Stripe think the payment wasn't saved
+      try {
+        await sendOnce({ userId, email: obj.customer_details?.email, kind: 'welcome' });
+      } catch (e) {
+        console.error('welcome email', e);
+      }
     } else if (event.type.startsWith('customer.subscription.')) {
       await saveSubscription(obj);
     }
