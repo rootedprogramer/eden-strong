@@ -60,6 +60,22 @@ async function callFunction(name, body = {}) {
 export const startCheckout = () => callFunction('checkout', { src: rememberSource() });
 export const openBillingPortal = () => callFunction('billing-portal');
 
+// Ends the paid membership now. Used just before an account is deleted; throws
+// if it can't be confirmed, so the account isn't deleted while still being billed.
+export async function cancelMembershipNow() {
+  const { data: u } = await supabase.auth.getUser();
+  const { data: sub, error } = await supabase.from('subscriptions').select('stripe_subscription_id, status').eq('user_id', u?.user?.id).maybeSingle();
+  if (error && PAYWALL_ON) throw new Error('Could not check your membership.');
+  if (!sub?.stripe_subscription_id || sub.status === 'canceled') return;
+  const { data } = await supabase.auth.getSession();
+  const res = await fetch('/.netlify/functions/cancel-membership', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${data?.session?.access_token || ''}` },
+  });
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok || !out.canceled) throw new Error('Could not cancel your membership.');
+}
+
 // Where people came from (?src=ig, ?src=magazine…), remembered for the visit
 export function rememberSource() {
   try {
