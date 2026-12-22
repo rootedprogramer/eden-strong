@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowRight, ChevronDown, ChevronRight } from 'lucide-react';
 import { COLORS, FONTS, brandArt } from '../../../brand/tokens';
 import SubHeader from '../../../components/SubHeader';
@@ -16,6 +16,7 @@ export default function ProgramDetail() {
   const art = brandArt(brandPath);
   const garden = brandPath === 'women';
   const { id } = useParams();
+  const [params] = useSearchParams();
   const navigate = useNavigate();
   const [program, setProgram] = useState(null);
   const [enrollment, setEnrollment] = useState(undefined); // undefined = loading
@@ -110,6 +111,12 @@ export default function ProgramDetail() {
           </div>
         </div>
       </div>
+
+      {params.get('picked') && !isMine && (
+        <p style={{ margin: 0, padding: '16px 20px', background: COLORS.bgWarm, fontFamily: FONTS.body, fontSize: 14, lineHeight: 1.55, color: COLORS.ink }}>
+          We picked this from your answers. Press Start program when you’re ready, or <Link to="/dashboard/program" style={{ color: COLORS.gold, fontWeight: 600 }}>see every program</Link>.
+        </p>
+      )}
 
       {/* Tabs */}
       <div role="tablist" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', borderBottom: `1px solid ${COLORS.line}` }}>
