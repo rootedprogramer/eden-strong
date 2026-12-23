@@ -5,7 +5,7 @@ import { supabase } from '../../lib/supabaseClient';
 import { useIsAdmin } from '../../lib/admin';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, ChevronRight } from 'lucide-react';
-import { PAYWALL_ON, PRICES, openBillingPortal, useSubscription } from '../../lib/membership';
+import { PAYWALL_ON, PRICES, cancelMembershipNow, openBillingPortal, useSubscription } from '../../lib/membership';
 
 export default function Profile() {
   const navigate = useNavigate();
@@ -63,6 +63,7 @@ export default function Profile() {
       </button>
 
       <div style={{ marginTop: 28, display: 'flex', gap: 16, flexWrap: 'wrap', fontFamily: FONTS.body, fontSize: 13 }}>
+        <Link to="/help" style={{ color: COLORS.mute }}>Help</Link>
         <Link to="/privacy" style={{ color: COLORS.mute }}>Privacy policy</Link>
         <Link to="/terms" style={{ color: COLORS.mute }}>Membership terms</Link>
       </div>
@@ -114,6 +115,13 @@ function DeleteAccount() {
   const remove = async () => {
     setBusy(true);
     setError('');
+    // Stop the payments first. If that fails, keep the account.
+    try {
+      await cancelMembershipNow();
+    } catch {
+      setBusy(false);
+      return setError('We couldn’t cancel your membership, so your account is still here. Please try again, or cancel on our website first.');
+    }
     // Remove progress photos from storage first (the database rows go with the account)
     const { data: u } = await supabase.auth.getUser();
     const { data: photos } = await supabase.from('progress_photos').select('path').eq('user_id', u?.user?.id);
@@ -137,7 +145,7 @@ function DeleteAccount() {
     <div role="alertdialog" aria-labelledby="delete-title" style={{ marginTop: 16, padding: 18, borderRadius: 18, background: COLORS.surface, border: `1px solid ${COLORS.line}` }}>
       <div id="delete-title" style={{ fontFamily: FONTS.display, fontSize: 22, fontWeight: 600, color: COLORS.ink }}>Delete your account?</div>
       <p style={{ margin: '8px 0 0', fontFamily: FONTS.body, fontSize: 14, color: COLORS.ink, lineHeight: 1.55 }}>
-        This permanently deletes your account and everything in it: your journal, check-ins, prayer list, workouts, meals, and progress. It can’t be undone.
+        This permanently deletes your account and everything in it: your journal, check-ins, prayer list, workouts, meals, and progress. If you have a paid membership, it ends right away and you won’t be charged again. It can’t be undone.
       </p>
       <label style={{ display: 'block', marginTop: 12, fontFamily: FONTS.body, fontSize: 13, color: COLORS.mute }}>
         Type DELETE to confirm

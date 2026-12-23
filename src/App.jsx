@@ -22,6 +22,8 @@ import MealPlan from './screens/dashboard/MealPlan';
 import MealPlans from './screens/dashboard/MealPlans';
 import Privacy from './screens/Privacy';
 import Terms from './screens/Terms';
+import Help from './screens/Help';
+import ResetPassword from './screens/auth/ResetPassword';
 import Join from './screens/Join';
 import Welcome from './screens/Welcome';
 import Waitlist from './screens/Waitlist';
@@ -63,6 +65,8 @@ export default function App() {
         <Route path="/signin" element={<SignedInRedirect><SignIn /></SignedInRedirect>} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
+        <Route path="/help" element={<Help />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/waitlist" element={<Waitlist />} />
         <Route path="/join" element={<RequireAuth><Join /></RequireAuth>} />
         <Route path="/welcome" element={<RequireAuth><Welcome /></RequireAuth>} />

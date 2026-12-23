@@ -8,9 +8,11 @@ import Vine from '../../components/Vine';
 import Sprig from '../../components/Sprig';
 import { supabase } from '../../lib/supabaseClient';
 import { SITE_BRAND } from '../../brand/site';
+import { loadPrograms } from '../../lib/programs';
+import { pickProgram, tooSoonToTrain } from '../../lib/pickProgram';
 
-// Screen order: 3 verse slides -> brand -> name capture -> path select -> path follow-up -> welcome
-const TOTAL_STEPS = 8;
+// Screen order: 3 verse slides -> brand -> name capture -> path select -> path follow-up -> training (Eden Strong) -> welcome
+const BASE_STEPS = 8;
 
 export default function OnboardingFlow() {
   const navigate = useNavigate();
@@ -21,6 +23,14 @@ export default function OnboardingFlow() {
   const [name, setName] = useState('');
   const [path, setPath] = useState(null);
   const [followUpAnswer, setFollowUpAnswer] = useState(null);
+  const [training, setTraining] = useState({ place: null, level: null, days: null });
+  const [saving, setSaving] = useState(false);
+  // Eden Strong also asks how she'll train, and picks her program from it.
+  // Within six weeks of a birth we skip it: devotions first, workouts later.
+  const asksTraining = edition?.id === 'women' && !tooSoonToTrain(path, followUpAnswer);
+  const TOTAL_STEPS = asksTraining ? BASE_STEPS + 1 : BASE_STEPS;
+  const gentle = path === 'postpartum' || path === 'healing';
+  const trainingDone = !!training.place && !!training.days && (training.place === 'home' || gentle || !!training.level);
 
   useEffect(() => {
     if (edition) setThemePath(edition.id);
@@ -33,6 +43,7 @@ export default function OnboardingFlow() {
     // Persist onboarding selections to the user's profile.
     // Assumes the user already has a Supabase auth session (see SignUp screen)
     // and that `user_profiles` has: id (uuid, FK to auth.users), name, path, path_detail.
+    setSaving(true);
     const { data: userData } = await supabase.auth.getUser();
     const userId = userData?.user?.id;
     if (userId) {
@@ -44,6 +55,11 @@ export default function OnboardingFlow() {
         path_detail: followUpAnswer,
         onboarded_at: new Date().toISOString(),
       });
+    }
+    if (asksTraining) {
+      const { programs } = await loadPrograms(edition.id);
+      const pick = pickProgram(programs, { ...training, path });
+      if (pick) return navigate(`/dashboard/programs/view/${pick.id}?picked=1`);
     }
     // Together members go straight to linking with their spouse.
     navigate(edition.id === 'together' ? '/dashboard/profile' : '/dashboard');
@@ -65,7 +81,8 @@ export default function OnboardingFlow() {
             setAnswer={setFollowUpAnswer}
           />
         )}
-        {step === 7 && <PersonalizedWelcome name={name} path={path} edition={edition} />}
+        {step === 7 && asksTraining && <TrainingChoice value={training} setValue={setTraining} gentle={gentle} />}
+        {step === TOTAL_STEPS - 1 && !(step === 7 && asksTraining) && <PersonalizedWelcome name={name} path={path} edition={edition} />}
       </div>
 
       <div style={{ padding: '0 32px 24px' }}>
@@ -78,9 +95,11 @@ export default function OnboardingFlow() {
           nextDisabled={
             (step === 4 && !name.trim()) ||
             (step === 5 && !path) ||
-            (step === 6 && !followUpAnswer)
+            (step === 6 && !followUpAnswer) ||
+            (step === 7 && asksTraining && !trainingDone) ||
+            saving
           }
-          nextLabel={step === TOTAL_STEPS - 1 ? `Enter ${edition.name}` : 'Continue'}
+          nextLabel={step === TOTAL_STEPS - 1 ? (asksTraining ? 'See my program' : `Enter ${edition.name}`) : 'Continue'}
         />
       </div>
     </div>
@@ -278,6 +297,30 @@ function PathFollowUp({ path, answer, setAnswer }) {
           </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+// Where she'll train, her level (gym only) and how many days
+function TrainingChoice({ value, setValue, gentle }) {
+  const set = (k, v) => setValue({ ...value, [k]: v });
+  const row = (question, key, options) => (
+    <fieldset style={{ border: 'none', padding: 0, margin: '0 0 26px' }}>
+      <legend style={{ padding: 0, fontFamily: FONTS.body, fontSize: 15, fontWeight: 600, color: COLORS.ink, marginBottom: 10 }}>{question}</legend>
+      <div style={{ display: 'flex', gap: 10 }}>
+        {options.map(([v, words]) => (
+          <button key={v} type="button" aria-pressed={value[key] === v} onClick={() => set(key, v)} style={{ flex: 1, padding: '14px 6px', borderRadius: 12, border: `1.5px solid ${value[key] === v ? COLORS.gold : COLORS.line}`, background: value[key] === v ? tint(COLORS.gold, 13) : COLORS.surface, fontFamily: FONTS.body, fontSize: 14, fontWeight: value[key] === v ? 600 : 400, color: COLORS.ink, cursor: 'pointer' }}>{words}</button>
+        ))}
+      </div>
+    </fieldset>
+  );
+  return (
+    <div style={{ minHeight: '70vh', padding: '40px 32px' }}>
+      <div style={{ fontFamily: FONTS.display, fontSize: 26, color: COLORS.ink, fontStyle: 'italic', marginBottom: 24 }}>Let’s find your program</div>
+      {gentle && <p style={{ margin: '0 0 24px', padding: 14, borderRadius: 12, background: COLORS.surface, border: `1px solid ${COLORS.line}`, fontFamily: FONTS.body, fontSize: 14, lineHeight: 1.55, color: COLORS.ink }}>Please get your doctor’s okay before you start. Stop if something hurts.</p>}
+      {row('Where will you work out?', 'place', [['home', 'At home'], ['gym', 'At a gym']])}
+      {value.place === 'gym' && !gentle && row('Have you followed a strength program before?', 'level', [['beginner', 'I’m a beginner'], ['experienced', 'I’m experienced']])}
+      {row('How many days a week can you commit to?', 'days', [[3, '3'], [4, '4'], [5, '5'], [6, '6']])}
     </div>
   );
 }

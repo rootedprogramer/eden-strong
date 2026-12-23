@@ -344,6 +344,7 @@ export default function DashboardHome() {
             Post in the <Link to="/dashboard/community" style={{ color: COLORS.gold, fontWeight: 500 }}>Community</Link> anytime.
           </div>
         )}
+        <Link to="/help" style={{ display: 'inline-block', marginTop: 8, fontFamily: FONTS.body, fontSize: 14, fontWeight: 600, color: COLORS.gold }}>See common questions</Link>
         <div style={{ fontFamily: FONTS.body, fontSize: 13, color: COLORS.mute, marginTop: 8 }}>
           Lex and John are here to help.
         </div>
